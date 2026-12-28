@@ -28,7 +28,7 @@ on:
       - main
 concurrency:
   cancel-in-progress: true
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.actor }}
 jobs:
   preflight:
     if: |
@@ -113,6 +113,13 @@ jobs:
           persist-credentials: false
           ref: ${{ github.head_ref }}
           token: ${{ steps.bot-token.outputs.token }}
+      - id: node
+        name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          cache: yarn
+          cache-dependency-path: yarn.lock
+          node-version-file: .nvmrc
       - id: dependencies
         name: Install dependencies
         env:
@@ -120,7 +127,7 @@ jobs:
         run: yarn
       - id: local-binaries
         name: Add local binaries to path
-        run: echo "${{ github.workspace }}/node_modules/.bin" >> ${{ github.path }}
+        run: echo ${{ github.workspace }}/node_modules/.bin >> ${{ github.path }}
       - id: dprint
         name: Update dprint config
         run: dprint config update --yes

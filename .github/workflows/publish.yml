@@ -36,6 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       command: ${{ steps.command.outputs.result }}
+      dist-tag: ${{ steps.metadata.outputs.group8 || 'latest' }}
       package: ${{ steps.metadata.outputs.group1 }}
       version: ${{ steps.metadata.outputs.group2 }}
       workspace: ${{ format('@{0}/{1}', github.repository_owner, steps.metadata.outputs.group1) }}
@@ -54,24 +55,32 @@ jobs:
         uses: kaisugi/action-regex-match@v1.0.2
         with:
           flags: u
-          regex: ${{ vars.RELEASE_REGEX }}
-          text: ${{ format('release:{0}', github.event.release.name) }}
+          regex: ${{ vars.RELEASE_TITLE_REGEX }}
+          text: ${{ github.event.release.name }}
       - id: fail-release-name
-        if: steps.metadata.outputs.match == ''
-        name: Fail on invalid release name
+        if: steps.metadata.outputs.match == '' || steps.metadata.outputs.group1 == ''
+        name: Fail on invalid release title
+        env:
+          MESSAGE: ${{ github.event.release.name }}
+          REGEX: ${{ vars.RELEASE_TITLE_REGEX }}
         run: |
-          ERR='**Invalid release name**
-          ```sh
-          release:${{ github.event.release.name }}
-          ```
-          Formatted name must match [`${{ vars.RELEASE_REGEX }}`](https://regex101.com/r/3gxjZI)'
-          echo "$ERR" >>$GITHUB_STEP_SUMMARY
+          echo '**Invalid release title**' >>$GITHUB_STEP_SUMMARY
+          echo '```sh' >>$GITHUB_STEP_SUMMARY
+          printf '%s\n' "$MESSAGE" >>$GITHUB_STEP_SUMMARY
+          echo '```' >>$GITHUB_STEP_SUMMARY
+          printf 'Title must match [`%s`](https://regex101.com/r/3gxjZI)\n' "$REGEX" >>$GITHUB_STEP_SUMMARY
           exit 1
-      - id: dist
-        name: Get dist tag
-        uses: flex-development/dist-tag-action@1.1.2
+      - id: version
+        name: Get release version
+        uses: flex-development/manver-action@1.1.0
         with:
-          target: ${{ steps.metadata.outputs.group2 }}
+          manifest: ./packages/${{ steps.metadata.outputs.group1 }}/package.json
+          tag-prefix: ${{ format('{0}@', steps.metadata.outputs.group1)}}
+      - id: validate-version
+        name: Validate release version
+        run: |
+          test '${{ steps.version.outputs.manifest }}' = '${{ steps.metadata.outputs.group2 }}'
+          test '${{ steps.version.outputs.tag }}' = '${{ github.event.release.tag_name }}'
       - id: artifact
         name: Get release artifact download url
         uses: flex-development/gh-release-url-action@2.1.0
@@ -80,10 +89,16 @@ jobs:
             ${{ format('@{0}-{1}-{2}.tgz', github.repository_owner, steps.metadata.outputs.group1, steps.metadata.outputs.group2) }}
           tag-prefix: ${{ format('{0}@', steps.metadata.outputs.group1) }}
           version: ${{ steps.metadata.outputs.group2 }}
+      - id: dist
+        name: Get dist tag
+        uses: flex-development/dist-tag-action@1.1.2
+        with:
+          delimiter: ${{ format('{0}@', steps.metadata.outputs.group1) }}
+          target: ${{ github.event.release.tag_name }}
       - id: command
         name: Get publish command
         run: |
-          echo "result=npm publish --provenance ${{ steps.dist.outputs.flag }} ${{ steps.artifact.outputs.artifact }} --allow-remote=all" >>$GITHUB_OUTPUT
+          echo 'result=npm publish --provenance ${{ steps.dist.outputs.flag }} ${{ steps.artifact.outputs.artifact }} --allow-remote=all' >>$GITHUB_OUTPUT
   gpr:
     needs: preflight
     permissions:
@@ -121,17 +136,16 @@ jobs:
       - id: publish
         name: Publish package
         run: ${{ needs.preflight.outputs.command }}
-      - id: latest
-        name: Set latest version
+      - id: dist-tag
+        name: Set additional distribution tag
         run: |
           release=${{ needs.preflight.outputs.workspace }}@${{ needs.preflight.outputs.version }}
-          npm dist-tag add $release latest
+          npm dist-tag add $release ${{ needs.preflight.outputs.dist-tag }}
   npm:
     needs: preflight
     permissions:
       contents: read
       id-token: write
-      packages: write
     runs-on: ubuntu-latest
     environment:
       name: npm
@@ -165,8 +179,8 @@ jobs:
       - id: publish
         name: Publish package
         run: ${{ needs.preflight.outputs.command }}
-      - id: latest
-        name: Set latest version
+      - id: dist-tag
+        name: Set additional distribution tag
         run: |
           release=${{ needs.preflight.outputs.workspace }}@${{ needs.preflight.outputs.version }}
-          npm dist-tag add $release latest
+          npm dist-tag add $release ${{ needs.preflight.outputs.dist-tag }}

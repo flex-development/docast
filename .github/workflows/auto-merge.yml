@@ -12,7 +12,6 @@
 # - https://docs.github.com/actions/using-workflows/workflow-commands-for-github-actions
 # - https://docs.github.com/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository
 # - https://docs.github.com/webhooks-and-events/webhooks/webhook-events-and-payloads#pull_request
-# - https://github.com/actions/checkout
 # - https://github.com/actions/create-github-app-token
 # - https://github.com/hmarr/debug-action
 
@@ -27,7 +26,9 @@ on:
       - synchronize
 jobs:
   auto-merge:
-    if: ${{ !github.event.pull_request.draft }}
+    if: |
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - id: debug
@@ -39,15 +40,8 @@ jobs:
         with:
           client-id: ${{ secrets.BOT_APP_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
-      - id: checkout
-        name: Checkout ${{ github.head_ref }}
-        uses: actions/checkout@v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ github.head_ref }}
-          token: ${{ steps.bot-token.outputs.token }}
       - id: enable
         name: Enable auto-merge
         env:
           GITHUB_TOKEN: ${{ steps.bot-token.outputs.token }}
-        run: gh pr merge ${{ github.event.number }} --auto --squash
+        run: gh pr merge ${{ github.event.number }} --repo ${{ github.repository }} --auto --squash

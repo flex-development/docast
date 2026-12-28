@@ -44,11 +44,11 @@ on:
 permissions:
   contents: read
 env:
-  CACHE_PATH: |
+  CACHE_PATH_BUILD: packages/*/dist
+  CACHE_PATH_DEPS: |
     node_modules
     examples/*/node_modules
     packages/*/node_modules
-  CACHE_PATH_BUILD: packages/*/dist
   CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
   COVERAGE_SUMMARY: ./coverage/coverage-summary.json
   HUSKY: 0
@@ -73,11 +73,11 @@ jobs:
         name: Print environment variables and event payload
         uses: hmarr/debug-action@v3.0.0
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: node
         name: Setup Node.js
         uses: actions/setup-node@v7.2.0
@@ -92,28 +92,29 @@ jobs:
         run: yarn
       - id: cache-key
         name: Get cache key
-        run: echo "result=${{ hashFiles('yarn.lock') }}" >>$GITHUB_OUTPUT
+        run: echo result=${{ hashFiles('yarn.lock') }} >>$GITHUB_OUTPUT
       - id: cache
         name: Cache dependencies
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           key: ${{ steps.cache-key.outputs.result }}
-          path: ${{ env.CACHE_PATH }}
+          path: ${{ env.CACHE_PATH_DEPS }}
       - id: packages
         name: Get package matrix
+        shell: bash
         run: |
-          echo "result=$(yarn workspaces list --json | jq -rcs 'map(select(.location != "."))')" >>$GITHUB_OUTPUT
+          yarn workspaces list --json | jq -rcs '"result=" + (map(select(.location != ".")) | tojson)' >>$GITHUB_OUTPUT
   commitlint:
     needs: preflight
     runs-on: ubuntu-latest
     steps:
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: node
         name: Setup Node.js
         uses: actions/setup-node@v7.2.0
@@ -123,25 +124,47 @@ jobs:
           node-version-file: .nvmrc
       - id: restore-dep-cache
         name: Restore dependencies cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.preflight.outputs.cache-key }}
-          path: ${{ env.CACHE_PATH }}
+          path: ${{ env.CACHE_PATH_DEPS }}
       - id: lint
         name: Check commitlint status
-        if: github.run_number != '1'
-        run: yarn commitlint --from $SHA~${{ github.event.pull_request.commits || 1 }} --to $SHA
+        shell: bash
+        run: |
+          # lint commits introduced by a pull request.
+          if [[ ${{ github.event_name }} == pull_request ]]; then
+            yarn commitlint --from ${{ github.event.pull_request.base.sha }} --to $SHA
+            exit 0
+          fi
+
+          # lint the commit selected during workflow dispatch.
+          if [[ ${{ github.event_name }} != push ]]; then
+            git show -s --format=%B $SHA | yarn commitlint
+            exit 0
+          fi
+
+          # lint all commits introduced by a push.
+          if git cat-file -e ${{ github.event.before }}^{commit} 2>/dev/null; then
+            yarn commitlint --from ${{ github.event.before }} --to $SHA
+            exit 0
+          fi
+
+          # lint pushed commits when the previous commit is unavailable.
+          jq -r '.commits[].id' "${{ github.event_path }}" | while read -r commit; do
+            git show -s --format=%B $commit | yarn commitlint
+          done
   format:
     needs: preflight
     runs-on: ubuntu-latest
     steps:
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: node
         name: Setup Node.js
         uses: actions/setup-node@v7.2.0
@@ -151,11 +174,11 @@ jobs:
           node-version-file: .nvmrc
       - id: restore-dep-cache
         name: Restore dependencies cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.preflight.outputs.cache-key }}
-          path: ${{ env.CACHE_PATH }}
+          path: ${{ env.CACHE_PATH_DEPS }}
       - id: version
         name: Get dprint version
         uses: flex-development/jq-action@1.0.0
@@ -174,11 +197,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: node
         name: Setup Node.js
         uses: actions/setup-node@v7.2.0
@@ -188,11 +211,11 @@ jobs:
           node-version-file: .nvmrc
       - id: restore-dep-cache
         name: Restore dependencies cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.preflight.outputs.cache-key }}
-          path: ${{ env.CACHE_PATH }}
+          path: ${{ env.CACHE_PATH_DEPS }}
       - id: remark
         name: Check markdown files
         run: yarn remark
@@ -203,12 +226,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: spelling
         name: Check spelling
         uses: streetsidesoftware/cspell-action@v10.0.0
@@ -225,11 +248,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: node
         name: Setup Node.js
         uses: actions/setup-node@v7.2.0
@@ -239,11 +262,11 @@ jobs:
           node-version-file: .nvmrc
       - id: restore-dep-cache
         name: Restore dependencies cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.preflight.outputs.cache-key }}
-          path: ${{ env.CACHE_PATH }}
+          path: ${{ env.CACHE_PATH_DEPS }}
       - id: typecheck
         name: Run typecheck
         run: yarn typecheck
@@ -266,11 +289,11 @@ jobs:
           - 22
     steps:
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: node
         name: Setup Node.js v${{ matrix.node-version }}
         uses: actions/setup-node@v7.2.0
@@ -281,11 +304,11 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - id: restore-dep-cache
         name: Restore dependencies cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.preflight.outputs.cache-key }}
-          path: ${{ env.CACHE_PATH }}
+          path: ${{ env.CACHE_PATH_DEPS }}
       - id: test
         name: Run tests
         run: yarn test:cov --coverage.thresholds.100=false
@@ -355,11 +378,11 @@ jobs:
           - latest
     steps:
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: bun
         name: Setup Bun (${{ matrix.bun-version }})
         continue-on-error: ${{ matrix.bun-version == 'canary' }}
@@ -368,69 +391,14 @@ jobs:
           bun-version: ${{ matrix.bun-version }}
       - id: restore-dep-cache
         name: Restore dependencies cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.preflight.outputs.cache-key }}
-          path: ${{ env.CACHE_PATH }}
+          path: ${{ env.CACHE_PATH_DEPS }}
       - id: test
         name: Run tests
-        run: yarn test:cov --coverage.thresholds.100=false
-      - id: coverage
-        name: Get coverage points
-        uses: flex-development/jq-action@1.0.0
-        with:
-          data: ${{ env.COVERAGE_SUMMARY }}
-          filter: "'${{ env.PCT }}'"
-      - id: report
-        name: Upload report
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: ${{ format('{0}.bun-{1}.blob.json', env.SHA, matrix.bun-version) }}
-          path: ./.vitest-reports/test.blob.json
-      - id: coverage-summary
-        name: Upload coverage summary
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: ${{ format('{0}.bun-{1}.coverage.json', env.SHA, matrix.bun-version) }}
-          path: ${{ env.COVERAGE_SUMMARY }}
-      - id: coverage-lcov
-        name: Upload lcov.info
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: ${{ format('{0}.bun-{1}.lcov.info', env.SHA, matrix.bun-version) }}
-          path: ./coverage/lcov.info
-      - id: codecov-results
-        if: ${{ !cancelled() }}
-        name: Upload test results to Codecov
-        uses: codecov/codecov-action@v7.1.1
-        with:
-          disable_search: true
-          env_vars: GITHUB_JOB,GITHUB_REF_TYPE
-          fail_ci_if_error: true
-          files: ./__tests__/reports/test.junit.xml
-          flags: ${{ format('bun-{0}', matrix.bun-version) }}
-          name: ${{ format('{0}.bun-{1}', env.SHA, matrix.bun-version) }}
-          report_type: test_results
-          verbose: true
-      - id: codecov-coverage
-        name: Upload coverage report to Codecov
-        uses: codecov/codecov-action@v7.1.1
-        with:
-          disable_search: true
-          env_vars: GITHUB_JOB,GITHUB_REF_TYPE
-          fail_ci_if_error: true
-          files: ./coverage/lcov.info
-          flags: ${{ format('bun-{0}', matrix.bun-version) }}
-          name: ${{ format('{0}.bun-{1}', env.SHA, matrix.bun-version) }}
-          root_dir: ./
-          slug: ${{ github.repository }}
-          token: ${{ secrets.CODECOV_TOKEN }}
-          verbose: true
-      - id: coverage-failure
-        if: fromJson(steps.coverage.outputs.result) != 400
-        name: Coverage threshold failure (${{ steps.coverage.outputs.result }})
-        run: yarn test:cov:reports
+        run: bun run --bun vitest run
   build:
     needs:
       - preflight
@@ -439,11 +407,11 @@ jobs:
       cache-key: ${{ steps.cache-key.outputs.result }}
     steps:
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: node
         name: Setup Node.js
         uses: actions/setup-node@v7.2.0
@@ -453,20 +421,20 @@ jobs:
           node-version-file: .nvmrc
       - id: dependencies
         name: Restore dependencies cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.preflight.outputs.cache-key }}
-          path: ${{ env.CACHE_PATH }}
+          path: ${{ env.CACHE_PATH_DEPS }}
       - id: build
         name: Build project
         run: yarn build
       - id: cache-key
         name: Get cache key
-        run: echo "result=${{ hashFiles(env.CACHE_PATH_BUILD) }}" >>$GITHUB_OUTPUT
+        run: echo result=${{ hashFiles(env.CACHE_PATH_BUILD) }} >>$GITHUB_OUTPUT
       - id: cache
         name: Cache build
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           key: ${{ steps.cache-key.outputs.result }}
           path: ${{ env.CACHE_PATH_BUILD }}
@@ -489,12 +457,12 @@ jobs:
     name: artifacts (${{ matrix.package.name }})
     steps:
       - id: checkout
-        name: Checkout ${{ env.REF_NAME }}
+        name: Checkout ${{ env.REF_NAME }}@${{ env.SHA }}
         uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-          ref: ${{ env.REF }}
+          ref: ${{ env.SHA }}
       - id: node
         name: Setup Node.js
         uses: actions/setup-node@v7.2.0
@@ -504,29 +472,31 @@ jobs:
           node-version-file: .nvmrc
       - id: restore-dep-cache
         name: Restore dependencies cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.preflight.outputs.cache-key }}
-          path: ${{ env.CACHE_PATH }}
+          path: ${{ env.CACHE_PATH_DEPS }}
       - id: restore-build-cache
         name: Restore build cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.build.outputs.cache-key }}
           path: ${{ env.CACHE_PATH_BUILD }}
       - id: local-binaries
         name: Add local binaries to path
-        run: echo "${{ github.workspace }}/node_modules/.bin" >> ${{ github.path }}
+        run: echo ${{ github.workspace }}/node_modules/.bin >> ${{ github.path }}
       - id: manifest
         name: Get package manifest path
-        run: echo "result=${{ matrix.package.location }}/package.json" >>$GITHUB_OUTPUT
+        run: echo result=${{ matrix.package.location }}/package.json >>$GITHUB_OUTPUT
       - id: version
         name: Extract version metadata
         uses: flex-development/manver-action@1.1.0
         with:
+          build: ${{ env.SHA }}
           manifest: ${{ steps.manifest.outputs.result }}
+          tag-prefix: ${{ format('{0}@', matrix.package.name) }}
       - id: version-update
         name: Update package.json version
         uses: shaneapowell/github-tweak-the-json@v1
@@ -535,13 +505,23 @@ jobs:
           filename: ${{ steps.manifest.outputs.result }}
           field: version
           value: ${{ steps.version.outputs.build }}
+      - id: build-metadata
+        name: Add build metadata to manifest
+        run: yq '.build="${{ env.SHA }}"' -i package.json
+        working-directory: ${{ matrix.package.location }}
+      - id: dev-deps
+        name: Remove `devDependencies` from manifest
+        run: yq 'del(.devDependencies)' -i package.json
+        working-directory: ${{ matrix.package.location }}
       - id: tarball
         name: Get tarball path
         run: |
           tarball=${{ format('{0}-{1}', matrix.package.name, steps.version.outputs.build) }}
-          echo "result=${tarball////-}.tgz" >>$GITHUB_OUTPUT
+          echo result=${tarball////-}.tgz >>$GITHUB_OUTPUT
       - id: pack
         name: Pack project
+        env:
+          PREPACK_SKIP_BUILD: true
         run: yarn pack --out ../../${{ steps.tarball.outputs.result }}
         working-directory: ${{ matrix.package.location }}
       - id: attw
@@ -557,5 +537,6 @@ jobs:
         name: Archive production artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: ${{ steps.tarball.outputs.result }}
+          archive: false
+          if-no-files-found: error
           path: ${{ steps.tarball.outputs.result }}

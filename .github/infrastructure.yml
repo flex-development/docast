@@ -28,6 +28,7 @@ branches:
           - context: artifacts (@flex-development/docast-util-symbol)
           - context: auto-merge
           - context: auto-review
+          - context: build
           - context: codecov/changes
           - context: codecov/patch
           - context: codecov/project

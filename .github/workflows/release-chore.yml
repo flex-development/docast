@@ -60,21 +60,21 @@ jobs:
         name: Checkout ${{ github.ref_name }}
         uses: actions/checkout@v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
       - id: diff-tree
-        name: Get diff tree
-        run: echo "result=$(git diff-tree --name-only -r ${{ github.sha }})" >>$GITHUB_OUTPUT
-      - id: fail-diff-tree
-        if: steps.diff-tree.outputs.result != ''
-        name: Fail on invalid diff tree
+        name: Validate diff tree
         run: |
-          ERR='**Invalid diff tree**
-          ```sh
-          ${{ steps.diff-tree.outputs.result }}
-          ```'
-          echo "$ERR" >>$GITHUB_STEP_SUMMARY
-          exit 1
+          paths=(. ':(exclude,glob).yarn/versions/*.yml')
+
+          if ! git diff --quiet --no-renames HEAD^ HEAD -- "${paths[@]}"; then
+            echo '**Invalid diff tree**' >>$GITHUB_STEP_SUMMARY
+            echo '```sh' >>$GITHUB_STEP_SUMMARY
+            git diff --name-only --no-renames HEAD^ HEAD -- "${paths[@]}" >>$GITHUB_STEP_SUMMARY
+            echo '```' >>$GITHUB_STEP_SUMMARY
+            exit 1
+          fi
       - id: metadata
         name: Extract release metadata
         uses: kaisugi/action-regex-match@v1.0.2
@@ -85,13 +85,15 @@ jobs:
       - id: fail-metadata
         if: steps.metadata.outputs.match == ''
         name: Fail on invalid head commit message
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          REGEX: ${{ vars.RELEASE_CHORE_REGEX }}
         run: |
-          ERR='**Invalid release chore commit message**
-          ```sh
-          ${{ github.event.head_commit.message }}
-          ```
-          Message must match [`${{ vars.RELEASE_CHORE_REGEX }}`](https://regex101.com/r/OwpOr2)'
-          echo "$ERR" >>$GITHUB_STEP_SUMMARY
+          echo '**Invalid release chore commit message**' >>$GITHUB_STEP_SUMMARY
+          echo '```sh' >>$GITHUB_STEP_SUMMARY
+          printf '%s\n' "$MESSAGE" >>$GITHUB_STEP_SUMMARY
+          echo '```' >>$GITHUB_STEP_SUMMARY
+          printf 'Message must match [`%s`](https://regex101.com/r/OwpOr2)\n' "$REGEX" >>$GITHUB_STEP_SUMMARY
           exit 1
       - id: environment
         name: Get release tag
@@ -102,7 +104,11 @@ jobs:
           version: ${{ steps.metadata.outputs.group2 }}
       - id: message
         name: Get release message
-        run: 'echo "result=release: ${{ steps.environment.outputs.tag }}" >>$GITHUB_OUTPUT'
+        env:
+          DIST_TAG: ${{ steps.metadata.outputs.group8 }}
+          TAG: ${{ steps.environment.outputs.tag }}
+        run: |
+          printf 'result=release: %s%s\n' "$TAG" "${DIST_TAG:+:$DIST_TAG}" >>$GITHUB_OUTPUT
       - id: branch
         name: Get release branch name
         run: |
@@ -114,7 +120,7 @@ jobs:
           fi
 
           # add release version to branch name and output final branch name.
-          echo "result=$result/${{ steps.metadata.outputs.group2 }}" >>$GITHUB_OUTPUT
+          echo result=$result/${{ steps.metadata.outputs.group2 }} >>$GITHUB_OUTPUT
   branch:
     needs: preflight
     runs-on: ubuntu-latest
@@ -129,7 +135,7 @@ jobs:
         name: Checkout ${{ github.ref_name }}
         uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           token: ${{ steps.bot-token.outputs.token }}
       - id: branch
         name: Create and push branch ${{ needs.preflight.outputs.branch }}
@@ -170,7 +176,7 @@ jobs:
         run: yarn --immutable
       - id: local-binaries
         name: Add local binaries to path
-        run: echo "${{ github.workspace }}/node_modules/.bin" >> ${{ github.path }}
+        run: echo ${{ github.workspace }}/node_modules/.bin >> ${{ github.path }}
       - id: versions
         name: Copy version manifest
         run: |
@@ -200,20 +206,20 @@ jobs:
             directory=
             package=${workspace#@*/}
 
-            echo "workspace: $workspace"
+            echo workspace: $workspace
 
             # get workspace directory.
             if [[ $workspace != $package ]]; then
               directory=packages/$package
             else
-              echo "skipping root workspace."
+              echo skipping root workspace.
               continue
             fi
 
             # print package name and release type.
-            echo "package: $package"
-            echo "release: $release"
-            echo ''
+            echo package: $package
+            echo release: $release
+            echo
 
             # switch to package directory.
             cd $directory
@@ -238,8 +244,7 @@ jobs:
           trailers: 'Signed-off-by: ${{ vars.BOT_NAME }} <${{ vars.BOT_EMAIL }}>'
       - id: commit-url
         name: Print commit url
-        run: |
-          echo ${{ format('{0}/{1}/commit/{2}', github.server_url, github.repository, steps.commit.outputs.sha) }}
+        run: echo ${{ format('{0}/{1}/commit/{2}', github.server_url, github.repository, steps.commit.outputs.sha) }}
   pr:
     needs:
       - branch
@@ -265,7 +270,7 @@ jobs:
         run: |
           set -e
 
-          result='--label=scope:release'
+          result=--label=scope:release
 
           # aggregate labels into one string.
           while IFS=$'\t' read -r workspace release; do
@@ -292,7 +297,7 @@ jobs:
           while IFS=$'\t' read -r workspace release; do
             result="$result
              - bumped \`$workspace\` to \`$release\`"
-          done < <(jq -r '${{ env.VER_FILTER }}' '${{ needs.preflight.outputs.version-manifest }}')
+          done < <(jq -r '${{ env.VER_FILTER }}' ${{ needs.preflight.outputs.version-manifest }})
 
           result="$result
           - added \`CHANGELOG\` entries"
@@ -307,7 +312,7 @@ jobs:
 
             result="$result
              - \`$workspace\`"
-          done < <(jq -r '${{ env.VER_FILTER }}' '${{ needs.preflight.outputs.version-manifest }}')
+          done < <(jq -r '${{ env.VER_FILTER }}' ${{ needs.preflight.outputs.version-manifest }})
 
           # output pr description.
           {

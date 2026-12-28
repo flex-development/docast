@@ -43,4 +43,4 @@ max_line_length = 130
 
 # yaml
 [{*.yaml,*.yml}]
-max_line_length = 100
+max_line_length = 120

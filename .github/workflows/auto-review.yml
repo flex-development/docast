@@ -52,7 +52,7 @@ jobs:
         run: |
           GITHUB_TOKEN=
 
-          if [[ $GITHUB_ACTOR == '${{ vars.BOT_NAME }}' ]]; then
+          if [[ '${{ github.event.pull_request.user.login }}' == '${{ vars.BOT_NAME }}' ]]; then
             # bots cannot approve their own pull request.
             GITHUB_TOKEN=${{ secrets.GH_REPO_TOKEN }}
           else
@@ -75,7 +75,7 @@ jobs:
         uses: jchen1/wait-for-green@v2.0.0
         with:
           check_interval: 45
-          commit: ${{ github.head_ref }}
+          commit: ${{ github.event.pull_request.head.sha }}
           ignored_checks: ${{ github.workflow }}
           token: ${{ steps.bot-token.outputs.token }}
       - id: approve

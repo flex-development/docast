@@ -2,29 +2,36 @@
 #
 # Publish GitHub releases after a release is merged.
 #
+# Production artifacts are downloaded from the CI workflow run associated
+# with the merged release pull request.
+#
 # References:
 #
+# - https://cli.github.com/manual/gh_pr_view
 # - https://cli.github.com/manual/gh_release_create
+# - https://cli.github.com/manual/gh_run_list
+# - https://cli.github.com/manual/gh_run_watch
 # - https://docs.github.com/actions/learn-github-actions/contexts
 # - https://docs.github.com/actions/learn-github-actions/expressions
 # - https://docs.github.com/actions/reference/workflows-and-actions/workflow-commands
 # - https://docs.github.com/actions/using-workflows/events-that-trigger-workflows#push
 # - https://docs.github.com/actions/using-workflows/using-github-cli-in-workflows
-# - https://docs.github.com/actions/using-workflows/workflow-commands-for-github-actions
 # - https://docs.github.com/webhooks-and-events/webhooks/webhook-events-and-payloads#push
 # - https://git-scm.com/book/en/v2/Git-Basics-Tagging
+# - https://github.com/actions/cache
 # - https://github.com/actions/checkout
+# - https://github.com/actions/download-artifact
+# - https://github.com/actions/setup-node
 # - https://github.com/crazy-max/ghaction-import-gpg
 # - https://github.com/flex-development/dist-tag-action
 # - https://github.com/flex-development/gh-release-url-action
 # - https://github.com/flex-development/grease
 # - https://github.com/flex-development/jq-action
-# - https://github.com/flex-development/manver-action
 # - https://github.com/hmarr/debug-action
 # - https://github.com/kaisugi/action-regex-match
+# - https://jqlang.org/manual
 # - https://regex101.com/r/wu576x
-# - https://yarnpkg.com/cli/pack
-# - https://yarnpkg.com/cli/workspace
+# - https://yarnpkg.com/cli/workspaces/list
 
 ---
 name: release
@@ -35,18 +42,23 @@ on:
 env:
   CACHE_PATH_DEPS: |
     node_modules
+    examples/*/node_modules
     packages/*/node_modules
-  CACHE_PATH_BUILD: packages/*/dist
 jobs:
   preflight:
     if: ${{ startsWith(github.event.head_commit.message, 'release:') }}
     permissions:
+      actions: read
+      checks: read
       contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     outputs:
-      cache-build: ${{ steps.cache-key-build.outputs.result }}
       cache-deps: ${{ steps.cache-key-deps.outputs.result }}
-      pr: ${{ steps.metadata.outputs.group8 }}
+      dist-tag: ${{ steps.metadata.outputs.group8 || '' }}
+      run: ${{ steps.run.outputs.result }}
+      sha: ${{ steps.run.outputs.sha }}
+      url: ${{ steps.environment.outputs.url }}
       workspaces: ${{ steps.workspaces.outputs.result }}
     steps:
       - id: debug
@@ -63,6 +75,13 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.sha }}
+      - id: node
+        name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          cache: yarn
+          cache-dependency-path: yarn.lock
+          node-version-file: .nvmrc
       - id: metadata
         name: Extract release metadata
         uses: kaisugi/action-regex-match@v1.0.2
@@ -72,58 +91,106 @@ jobs:
           text: ${{ github.event.head_commit.message }}
       - id: fail-metadata
         if: steps.metadata.outputs.match == ''
-        name: Fail on invalid head commit message
+        name: Fail on invalid release merge message
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+          REGEX: ${{ vars.RELEASE_MERGED_REGEX }}
         run: |
-          err='**Invalid release merge message**
-          ```sh
-          ${{ github.event.head_commit.message }}
-          ```
-          Message must match [`${{ vars.RELEASE_MERGED_REGEX }}`](https://regex101.com/r/wu576x)'
-          echo "$err" >>$GITHUB_STEP_SUMMARY
+          echo '**Invalid release merge message**' >>$GITHUB_STEP_SUMMARY
+          echo '```sh' >>$GITHUB_STEP_SUMMARY
+          printf '%s\n' "$MESSAGE" >>$GITHUB_STEP_SUMMARY
+          echo '```' >>$GITHUB_STEP_SUMMARY
+          printf 'Message must match [`%s`](https://regex101.com/r/wu576x)\n' "$REGEX" >>$GITHUB_STEP_SUMMARY
           exit 1
+      - id: run
+        name: Get workflow run metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ steps.metadata.outputs.group9 }}
+        shell: bash
+        run: |
+          # get information about the merged release pull request.
+          pr=$(gh pr view $PULL --json baseRefName,headRefName,headRefOid,isCrossRepository,mergeCommit,state)
+
+          # validate the release pull request.
+          jq -e --arg sha $GITHUB_SHA '
+            .baseRefName == "main" and
+            .state == "MERGED" and
+            .mergeCommit.oid == $sha and
+            (.isCrossRepository | not) and
+            (.headRefName | startswith("release/"))
+          ' <<< $pr >/dev/null
+
+          # get release branch name and head commit.
+          branch=$(jq -r .headRefName <<< $pr)
+          sha=$(jq -r .headRefOid <<< $pr)
+
+          # fetch the head commit of the merged release pull request.
+          git fetch --no-tags --depth=1 origin refs/pull/$PULL/head
+
+          # verify that the fetched commit matches the pull request head.
+          test "$(git rev-parse FETCH_HEAD)" = "$sha"
+
+          # verify that the tested and merged commits have identical trees.
+          test "$(git rev-parse FETCH_HEAD^{tree})" = "$(git rev-parse HEAD^{tree})"
+
+          # get the ci workflow run associated with the release pull request.
+          result=$(gh run list --workflow=ci.yml --event=pull_request --branch=$branch --commit=$sha --limit=1 --json databaseId --jq '.[0].databaseId // empty')
+
+          # ensure a ci workflow run was found.
+          test -n "$result"
+
+          # wait for ci to complete successfully.
+          gh run watch $result --exit-status
+
+          # output workflow run metadata.
+          echo result=$result >>$GITHUB_OUTPUT
+          echo sha=$sha >>$GITHUB_OUTPUT
       - id: dependencies
         name: Install dependencies
+        env:
+          HUSKY: 0
         run: yarn --immutable
-      - id: build
-        name: Build workspaces
-        run: yarn build
       - id: cache-key-deps
         name: Get dependencies cache key
-        run: echo "result=${{ hashFiles('yarn.lock') }}" >>$GITHUB_OUTPUT
-      - id: cache-key-build
-        name: Get build cache key
-        run: echo "result=${{ hashFiles(env.CACHE_PATH_BUILD) }}" >>$GITHUB_OUTPUT
+        run: echo result=${{ hashFiles('yarn.lock') }} >>$GITHUB_OUTPUT
       - id: cache-deps
         name: Cache dependencies
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/save@v6.1.0
         with:
           key: ${{ steps.cache-key-deps.outputs.result }}
           path: ${{ env.CACHE_PATH_DEPS }}
-      - id: cache-build
-        name: Cache build
-        uses: actions/cache@v6.1.0
+      - id: environment
+        name: Get release tag
+        uses: flex-development/gh-release-url-action@2.1.0
         with:
-          key: ${{ steps.cache-key-build.outputs.result }}
-          path: ${{ env.CACHE_PATH_BUILD }}
+          tag-prefix: ${{ steps.metadata.outputs.group1 && format('{0}@', steps.metadata.outputs.group1) || '' }}
+          version: ${{ steps.metadata.outputs.group2 }}
       - id: workspaces
         name: Get workspace matrix
-        uses: flex-development/jq-action@1.0.0
-        with:
-          data: ./versions/${{ steps.metadata.outputs.group2 }}.json
-          filter: keys
+        shell: bash
+        run: |
+          yarn workspaces list --json |\
+          jq -rcs --slurpfile releases ./versions/${{ steps.environment.outputs.tag }}.json \
+          '"result=" + (map(select($releases[0][.name]) | . + {version: $releases[0][.name]}) | tojson)'\
+          >>$GITHUB_OUTPUT
   publish:
     needs: preflight
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     environment:
       name: release
-      url: ${{ steps.environment.outputs.url }}
+      url: ${{ needs.preflight.outputs.url }}
     strategy:
+      fail-fast: false
       matrix:
         workspace: ${{ fromJson(needs.preflight.outputs.workspaces) }}
     env:
       GITHUB_TOKEN: ${{ secrets.GH_REPO_TOKEN }}
-      HUSKY: 0
       NOTES_FILE: RELEASE_NOTES.md
+    name: publish (${{ matrix.workspace.name }})
     steps:
       - id: checkout
         name: Checkout ${{ github.ref_name }}
@@ -153,82 +220,85 @@ jobs:
           node-version-file: .nvmrc
       - id: restore-dep-cache
         name: Restore dependencies cache
-        uses: actions/cache@v6.1.0
+        uses: actions/cache/restore@v6.1.0
         with:
           fail-on-cache-miss: true
           key: ${{ needs.preflight.outputs.cache-deps }}
           path: ${{ env.CACHE_PATH_DEPS }}
-      - id: restore-build-cache
-        name: Restore build cache
-        uses: actions/cache@v6.1.0
-        with:
-          fail-on-cache-miss: true
-          key: ${{ needs.preflight.outputs.cache-build }}
-          path: ${{ env.CACHE_PATH_BUILD }}
       - id: local-binaries
         name: Add local binaries to path
-        run: echo "${{ github.workspace }}/node_modules/.bin" >> ${{ github.path }}
+        run: echo ${{ github.workspace }}/node_modules/.bin >> ${{ github.path }}
       - id: package
         name: Get unscoped package name
         run: |
-          workspace=${{ matrix.workspace }}
-          echo "result=${workspace#@*/}" >>$GITHUB_OUTPUT
-      - id: workspace-directory
-        if: matrix.workspace != steps.package.outputs.result
-        name: Get workspace directory
-        run: echo "result=$(yarn workspace ${{ matrix.workspace }} exec pwd)" >>$GITHUB_OUTPUT
+          workspace=${{ matrix.workspace.name }}
+          echo result=${workspace#@*/} >>$GITHUB_OUTPUT
       - id: version
         name: Get release version
         uses: flex-development/jq-action@1.0.0
         with:
-          data: ${{ steps.workspace-directory.outputs.result || github.workspace }}/package.json
+          data: ${{ matrix.workspace.location }}/package.json
           filter: .version
+      - id: validate-version
+        name: Validate release version
+        run: test '${{ steps.version.outputs.result }}' = '${{ matrix.workspace.version }}'
       - id: dist
-        if: matrix.workspace != steps.package.outputs.result
+        if: matrix.workspace.name != steps.package.outputs.result
         name: Get dist tag
         uses: flex-development/dist-tag-action@1.1.2
         with:
-          target: ${{ steps.version.outputs.result }}
-      - id: environment
-        name: Get release url
-        uses: flex-development/gh-release-url-action@2.1.0
-        with:
-          tag-prefix: ${{ matrix.workspace != steps.package.outputs.result && format('{0}@', steps.package.outputs.result) || '' }}
-          version: ${{ steps.version.outputs.result }}
-      - id: dev-deps
-        if: matrix.workspace != steps.package.outputs.result
-        name: Remove `devDependencies` from manifest
-        run: yq 'del(.devDependencies)' -i package.json
-        working-directory: ${{ steps.workspace-directory.outputs.result }}
-      - id: build-metadata
-        if: matrix.workspace != steps.package.outputs.result
-        name: Add build metadata to manifest
-        run: yq '.build="${{ github.sha }}"' -i package.json
-        working-directory: ${{ steps.workspace-directory.outputs.result }}
-      - id: pack
-        if: matrix.workspace != steps.package.outputs.result
-        name: Pack project
+          target: ${{ matrix.workspace.version }}
+      - id: tarball
+        if: matrix.workspace.name != steps.package.outputs.result
+        name: Get tarball path
         run: |
-          mv CHANGELOG.md _CHANGELOG.md
-          yarn pack --out %s-%v.tgz
-          mv _CHANGELOG.md CHANGELOG.md
-        working-directory: ${{ steps.workspace-directory.outputs.result }}
+          tarball=${{ format('{0}-{1}', matrix.workspace.name, matrix.workspace.version) }}
+          echo result=${tarball////-}.tgz >>$GITHUB_OUTPUT
+      - id: archive
+        if: matrix.workspace.name != steps.package.outputs.result
+        name: Download production artifact
+        uses: actions/download-artifact@v8.0.2
+        with:
+          github-token: ${{ github.token }}
+          name: ${{ steps.tarball.outputs.result }}
+          path: ${{ matrix.workspace.location }}
+          run-id: ${{ needs.preflight.outputs.run }}
+      - id: artifact
+        if: matrix.workspace.name != steps.package.outputs.result
+        name: Get artifact path
+        run: |
+          echo "result=${{ steps.archive.outputs.download-path }}/${{ steps.tarball.outputs.result }}" >>$GITHUB_OUTPUT
+      - id: validate-artifact
+        if: matrix.workspace.name != steps.package.outputs.result
+        name: Validate artifact
+        shell: bash
+        run: |
+          # validate the manifest in the downloaded tarball.
+          tar -xOzf ${{ steps.artifact.outputs.result }} package/package.json |\
+          jq -e \
+          --arg build ${{ needs.preflight.outputs.sha }} \
+          --arg version ${{ matrix.workspace.version }} \
+          --arg workspace ${{ matrix.workspace.name }} \
+          '.build == $build and .name == $workspace and .version == $version' >/dev/null
       - id: notes
-        if: matrix.workspace != steps.package.outputs.result
+        if: matrix.workspace.name != steps.package.outputs.result
         name: Generate release notes
         env:
           TZ: ${{ vars.TZ }}
         run: |
           grease changelog -wo $NOTES_FILE
-          echo "$(cat $NOTES_FILE)" >>$GITHUB_STEP_SUMMARY
-        working-directory: ${{ steps.workspace-directory.outputs.result }}
+          cat $NOTES_FILE >>$GITHUB_STEP_SUMMARY
+        working-directory: ${{ matrix.workspace.location }}
       - id: tag
         name: Create annotated tag
-        run: 'grease tag -ps -m="release: {tag}" ${{ steps.version.outputs.result }}'
-        working-directory: ${{ steps.workspace-directory.outputs.result }}
+        run: 'grease tag -ps -m="release: {tag}" ${{ matrix.workspace.version }}'
+        working-directory: ${{ matrix.workspace.location }}
       - id: publish
-        if: matrix.workspace != steps.package.outputs.result
+        if: matrix.workspace.name != steps.package.outputs.result
         name: Publish release
+        env:
+          DIST: ${{ needs.preflight.outputs.dist-tag }}
+          TAG: ${{ format('{0}@{1}', steps.package.outputs.result, matrix.workspace.version) }}
         run: |
-          gh release create ${{ steps.environment.outputs.tag }} *.tgz --title=${{ steps.environment.outputs.tag }} --notes-file=${{ env.NOTES_FILE }} --prerelease=${{ steps.dist.outputs.prerelease }} --verify-tag --discussion-category=releases
-        working-directory: ${{ steps.workspace-directory.outputs.result }}
+          gh release create $TAG ${{ steps.artifact.outputs.result }} --title=$TAG${DIST:+:$DIST} --verify-tag --notes-file=${{ env.NOTES_FILE }} --prerelease=${{ steps.dist.outputs.prerelease }} --discussion-category=releases
+        working-directory: ${{ matrix.workspace.location }}

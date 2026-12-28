@@ -37,13 +37,9 @@ jobs:
         with:
           client-id: ${{ secrets.BOT_APP_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
-      - id: url
-        name: Get project url
-        run: |
-          echo "result=$(echo "${{ github.server_url }}/orgs/${{ github.repository_owner }}/projects/${{ vars.GH_PROJECT_NUMBER }}" | xargs)" >>$GITHUB_OUTPUT
       - id: add-item
-        name: Add ${{ format('#{0}', github.event.number) }} to project
+        name: 'Add #${{ github.event.issue.number || github.event.pull_request.number }} to project'
         uses: actions/add-to-project@v2.0.1
         with:
           github-token: ${{ steps.bot-token.outputs.token }}
-          project-url: ${{ steps.url.outputs.result }}
+          project-url: ${{ format('{0}/orgs/{1}/projects/{2}', github.server_url, github.repository_owner, vars.GH_PROJECT_NUMBER) }}
