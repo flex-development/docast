@@ -7,7 +7,8 @@ import type NodeObject from '#tests/types/node-object'
 import type {
   CommentPadding,
   Summary,
-  Tag
+  Tag,
+  Whitespace
 } from '@flex-development/docast'
 import { describe, expectTypeOf, it } from 'vitest'
 import type * as TestSubject from '../comment.mts'
@@ -38,6 +39,11 @@ describe('unit-d:content/comment', () => {
     it('should extend NodeObject<Tag>', () => {
       expectTypeOf<TestSubject.CommentContentMap>()
         .toExtend<NodeObject<Tag>>()
+    })
+
+    it('should extend NodeObject<Whitespace>', () => {
+      expectTypeOf<TestSubject.CommentContentMap>()
+        .toExtend<NodeObject<Whitespace>>()
     })
   })
 

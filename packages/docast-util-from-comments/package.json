@@ -45,6 +45,14 @@
       "docast": "./src/index.mts",
       "default": "./dist/index.d.mts"
     },
+    "./creators": {
+      "docast": "./src/creators.mts",
+      "default": "./dist/creators.mjs"
+    },
+    "./handles": {
+      "docast": "./src/handles.mts",
+      "default": "./dist/handles.mjs"
+    },
     "./package.json": "./package.json"
   },
   "types": "./dist/index.d.mts",
@@ -52,18 +60,19 @@
     "@flex-development/docast": "workspace:1.0.0-beta.6",
     "@flex-development/docast-compiler-types": "workspace:0.0.0",
     "@flex-development/docast-util-symbol": "workspace:0.0.0",
-    "@flex-development/docmark": "1.0.0-alpha.24",
-    "@flex-development/docmark-util-symbol": "1.0.0-alpha.13",
-    "@flex-development/docmark-util-types": "1.0.0-alpha.22",
-    "@flex-development/mark": "1.0.0-alpha.13",
-    "@flex-development/mark-compiler": "1.0.0-alpha.11",
-    "@flex-development/mdast-util-from-markdown": "2.0.0",
+    "@flex-development/docmark": "1.0.0-alpha.25",
+    "@flex-development/docmark-util-symbol": "1.0.0-alpha.14",
+    "@flex-development/docmark-util-types": "1.0.0-alpha.23",
+    "@flex-development/mark": "1.0.0-alpha.19",
+    "@flex-development/mark-compiler": "1.0.0-alpha.17",
+    "@flex-development/mdast-util-from-markdown": "3.0.0",
     "@flex-development/unist-util-builder": "2.0.0",
     "devlop": "1.1.0",
     "mdast-util-to-string": "4.0.0"
   },
   "devDependencies": {
-    "@flex-development/unist-util-inspect": "1.1.0"
+    "@flex-development/unist-util-inspect": "1.1.0",
+    "unist-util-size": "4.0.0"
   },
   "sideEffects": false
 }

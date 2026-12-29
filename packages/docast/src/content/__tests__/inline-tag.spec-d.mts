@@ -26,15 +26,45 @@ describe('unit-d:content/inlineTag', () => {
         .toExtend<PhrasingContentMap>()
     })
 
+    it('should match [characterEscape: never]', () => {
+      expectTypeOf<TestSubject.InlineTagContentMap>()
+        .toHaveProperty('characterEscape')
+        .toEqualTypeOf<never>()
+    })
+
     it('should match [commentLinePrefix: never]', () => {
       expectTypeOf<TestSubject.InlineTagContentMap>()
         .toHaveProperty('commentLinePrefix')
         .toEqualTypeOf<never>()
     })
 
+    it('should match [hexEscape: never]', () => {
+      expectTypeOf<TestSubject.InlineTagContentMap>()
+        .toHaveProperty('hexEscape')
+        .toEqualTypeOf<never>()
+    })
+
     it('should match [inlineTag: never]', () => {
       expectTypeOf<TestSubject.InlineTagContentMap>()
         .toHaveProperty('inlineTag')
+        .toEqualTypeOf<never>()
+    })
+
+    it('should match [linePrefix: never]', () => {
+      expectTypeOf<TestSubject.InlineTagContentMap>()
+        .toHaveProperty('linePrefix')
+        .toEqualTypeOf<never>()
+    })
+
+    it('should match [nulEscape: never]', () => {
+      expectTypeOf<TestSubject.InlineTagContentMap>()
+        .toHaveProperty('nulEscape')
+        .toEqualTypeOf<never>()
+    })
+
+    it('should match [unicodeEscape: never]', () => {
+      expectTypeOf<TestSubject.InlineTagContentMap>()
+        .toHaveProperty('unicodeEscape')
         .toEqualTypeOf<never>()
     })
 

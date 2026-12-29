@@ -5,6 +5,14 @@
  */
 
 export type {
+  default as CharacterEscapeValue,
+  CharacterEscapeValueData
+} from './character-escape-value.mts'
+export type {
+  default as CharacterEscape,
+  CharacterEscapeData
+} from './character-escape.mts'
+export type {
   default as CodeSegment,
   CodeSegmentData
 } from './code-segment.mts'
@@ -29,8 +37,18 @@ export type {
   CommentPaddingData
 } from './comment-padding.mts'
 export type { default as Comment, CommentData } from './comment.mts'
+export type {
+  default as EscapeMarker,
+  EscapeMarkerData
+} from './escape-marker.mts'
+export type {
+  default as HexEscapeValue,
+  HexEscapeValueData
+} from './hex-escape-value.mts'
+export type { default as HexEscape, HexEscapeData } from './hex-escape.mts'
 export type { default as Identifier, IdentifierData } from './identifier.mts'
 export type { default as InlineTag, InlineTagData } from './inline-tag.mts'
+export type { default as LinePrefix, LinePrefixData } from './line-prefix.mts'
 export type { default as Literal } from './literal.mts'
 export type {
   default as NamepathConnector,
@@ -38,6 +56,11 @@ export type {
 } from './namepath-connector.mts'
 export type { default as Namepath, NamepathData } from './namepath.mts'
 export type { default as Node } from './node.mts'
+export type {
+  default as NulEscapeValue,
+  NulEscapeValueData
+} from './nul-escape-value.mts'
+export type { default as NulEscape, NulEscapeData } from './nul-escape.mts'
 export type { default as Parent } from './parent.mts'
 export type { default as Root, RootData } from './root.mts'
 export type { default as Summary, SummaryData } from './summary.mts'
@@ -47,6 +70,15 @@ export type {
   default as TypeMetadata,
   TypeMetadataData
 } from './type-metadata.mts'
+export type {
+  default as UnicodeEscapeValue,
+  UnicodeEscapeValueData
+} from './unicode-escape-value.mts'
+export type {
+  default as UnicodeEscape,
+  UnicodeEscapeData
+} from './unicode-escape.mts'
+export type { default as Whitespace, WhitespaceData } from './whitespace.mts'
 
 export type {
   AlignType,

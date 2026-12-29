@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "outDir": "dist"
+  },
+  "exclude": ["dist/", "node_modules/"],
+  "extends": "../../tsconfig.json",
+  "files": [],
+  "include": ["**/*.mts"],
+  "references": [
+    {
+      "path": "../docast/tsconfig.json"
+    },
+    {
+      "path": "../docast-compiler-types/tsconfig.json"
+    },
+    {
+      "path": "../docast-util-symbol/tsconfig.json"
+    }
+  ]
+}

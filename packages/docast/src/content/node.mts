@@ -4,6 +4,8 @@
  */
 
 import type {
+  CharacterEscape,
+  CharacterEscapeValue,
   CodeSegment,
   Comment,
   CommentCloser,
@@ -11,16 +13,25 @@ import type {
   CommentMarker,
   CommentOpener,
   CommentPadding,
+  EscapeMarker,
+  HexEscape,
+  HexEscapeValue,
   Identifier,
   InlineTag,
+  LinePrefix,
   Namepath,
   NamepathConnector,
+  NulEscape,
+  NulEscapeValue,
   Root,
   Summary,
   Tag,
   TagName,
   TypeExpressionMap,
-  TypeMetadata
+  TypeMetadata,
+  UnicodeEscape,
+  UnicodeEscapeValue,
+  Whitespace
 } from '@flex-development/docast'
 
 /**
@@ -46,6 +57,8 @@ type DocastNode = NodeMap[keyof NodeMap]
  * @extends {TypeExpressionMap}
  */
 interface NodeMap extends TypeExpressionMap {
+  characterEscape: CharacterEscape
+  characterEscapeValue: CharacterEscapeValue
   codeSegment: CodeSegment
   comment: Comment
   commentCloser: CommentCloser
@@ -53,15 +66,24 @@ interface NodeMap extends TypeExpressionMap {
   commentMarker: CommentMarker
   commentOpener: CommentOpener
   commentPadding: CommentPadding
+  escapeMarker: EscapeMarker
+  hexEscape: HexEscape
+  hexEscapeValue: HexEscapeValue
   identifier: Identifier
   inlineTag: InlineTag
+  linePrefix: LinePrefix
   namepath: Namepath
   namepathConnector: NamepathConnector
+  nulEscape: NulEscape
+  nulEscapeValue: NulEscapeValue
   root: Root
   summary: Summary
   tag: Tag
   tagName: TagName
   typeMetadata: TypeMetadata
+  unicodeEscape: UnicodeEscape
+  unicodeEscapeValue: UnicodeEscapeValue
+  whitespace: Whitespace
 }
 
 export type { DocastNode, NodeMap }

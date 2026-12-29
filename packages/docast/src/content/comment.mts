@@ -7,7 +7,8 @@ import type {
   CommentPadding,
   Summary,
   SummaryContentMap,
-  Tag
+  Tag,
+  Whitespace
 } from '@flex-development/docast'
 
 /**
@@ -47,6 +48,7 @@ interface CommentContentMap extends SummaryContentMap {
   commentPadding: CommentPadding
   summary: Summary
   tag: Tag
+  whitespace: Whitespace
 }
 
 export type { CommentContent, CommentContentMap, FreeformCommentContent }

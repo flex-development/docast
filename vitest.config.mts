@@ -5,18 +5,10 @@
  */
 
 import Notifier from '#tests/reporters/notifier'
-import listExamples from '#utils/list-examples'
-import listWorkspaces from '#utils/list-workspaces'
-import {
-  lookupPackageScope,
-  resolveModule,
-  toUrl
-} from '@flex-development/mlly'
+import { listExamples, listPackages, type Workspace } from '#utils/workspaces'
 import pathe from '@flex-development/pathe'
 import { ok } from 'devlop'
 import ci from 'is-ci'
-import type { Dirent } from 'node:fs'
-import type { PluginContext, ResolveIdResult } from 'rolldown'
 import type { LabelColor } from 'vitest'
 import {
   defineConfig,
@@ -48,66 +40,16 @@ export default defineConfig(config)
  */
 function config(this: void, env: ConfigEnv): ViteUserConfig {
   /**
-   * The list of workspace directories.
+   * The list of workspaces.
    *
-   * @const {ReadonlyArray<Dirent>} workspaces
+   * @const {ReadonlyArray<Workspace>} projects
    */
-  const workspaces: readonly Dirent[] = [...listWorkspaces(), ...listExamples()]
+  const projects: readonly Workspace[] = [
+    ...listPackages({ topological: true }),
+    ...listExamples({ topological: true })
+  ]
 
   return {
-    plugins: [
-      {
-        enforce: 'pre',
-        name: 'resolve:docast',
-
-        /**
-         * Resolve the module id of a workspace package.
-         *
-         * @this {PluginContext}
-         *
-         * @param {string} id
-         *  The module id to resolve
-         * @param {string | undefined} parent
-         *  The path to the importing (parent) module
-         * @return {ResolveIdResult}
-         *  The resolution result
-         */
-        resolveId(
-          this: PluginContext,
-          id: string,
-          parent: string | undefined
-        ): ResolveIdResult {
-          if (parent && id.startsWith('@flex-development/docast')) {
-            /**
-             * The resolved module URL.
-             *
-             * @const {URL} url
-             */
-            const url: URL = resolveModule(id, toUrl(parent), {
-              // @ts-expect-error valid conditions (2322).
-              conditions: tsconfig.compilerOptions.customConditions
-            })
-
-            /**
-             * The URL of the package directory.
-             *
-             * @const {URL | null} scope
-             */
-            const scope: URL | null = lookupPackageScope(url)
-
-            if (scope) {
-              return {
-                external: false,
-                id: url.pathname,
-                packageJsonPath: scope.pathname + 'package.json'
-              }
-            }
-          }
-
-          return void id
-        }
-      }
-    ],
     test: {
       allowOnly: !ci,
       chaiConfig: {
@@ -131,7 +73,7 @@ function config(this: void, env: ConfigEnv): ViteUserConfig {
           'packages/docast-compiler-types/'
         ],
         ignoreClassMethods: [],
-        include: ['packages/**/src/**/*.mts'],
+        include: ['examples/**/src/**/*.mts', 'packages/**/src/**/*.mts'],
         provider: 'v8',
         reportOnFailure: !ci,
         reporter: env.mode === 'reports'
@@ -151,11 +93,18 @@ function config(this: void, env: ConfigEnv): ViteUserConfig {
         junit: pathe.join('__tests__', 'reports', env.mode + '.junit.xml')
       },
       passWithNoTests: true,
-      projects: workspaces.flatMap((
-        workspace: Dirent,
+      projects: projects.flatMap((
+        workspace: Workspace,
         groupOrder: number
       ): TestProjectInlineConfiguration[] => {
         const { customConditions } = tsconfig.compilerOptions
+
+        /**
+         * The path to the workspace root.
+         *
+         * @const {string} root
+         */
+        const root: string = pathe.join(workspace.parentPath, workspace.name)
 
         /**
          * The list of environments to test in.
@@ -164,11 +113,44 @@ function config(this: void, env: ConfigEnv): ViteUserConfig {
          */
         const environments: BuiltinEnvironment[] = [
           'node',
-          'edge-runtime',
-          'happy-dom'
+          'happy-dom',
+          'edge-runtime'
         ]
 
-        return environments.map(environment => {
+        if (env.mode === 'typecheck') {
+          return [
+            {
+              extends: true as const,
+              mode: env.mode,
+              resolve: {
+                conditions: customConditions,
+                tsconfigPaths: true
+              },
+              root,
+              ssr: { resolve: { conditions: customConditions } },
+              test: {
+                environmentOptions: {},
+                name: { color: 'magenta', label: workspace.name },
+                sequence: { groupOrder },
+                setupFiles: [],
+                typecheck: {
+                  allowJs: false,
+                  build: true,
+                  checker: 'tsc',
+                  enabled: true,
+                  ignoreSourceErrors: false,
+                  include: ['**/__tests__/*.spec-d.mts'],
+                  only: true,
+                  tsconfig: pathe.resolve(root, 'tsconfig.json')
+                }
+              }
+            }
+          ]
+        }
+
+        return environments.map((
+          environment: BuiltinEnvironment
+        ): TestProjectInlineConfiguration => {
           /**
            * The list of conditions to apply.
            *
@@ -183,18 +165,29 @@ function config(this: void, env: ConfigEnv): ViteUserConfig {
            */
           let color: LabelColor
 
+          /**
+           * The project name label text.
+           *
+           * @var {string} label
+           */
+          let label: string = workspace.name + ':' + environment
+
           switch (environment) {
             case 'edge-runtime':
               color = 'magenta'
               break
             case 'happy-dom':
-              // @ts-expect-error blueBright is a valid color (2322).
+              // @ts-expect-error(2322): blueBright is a valid color.
               color = env.mode === 'typecheck' ? 'blueBright' : 'blue'
               conditions.unshift('browser')
               break
             default:
               color = 'blackBright' as LabelColor
               break
+          }
+
+          if (workspace.parentPath === 'examples') {
+            label = pathe.join(workspace.parentPath, label)
           }
 
           return {
@@ -206,26 +199,26 @@ function config(this: void, env: ConfigEnv): ViteUserConfig {
               : env.mode,
             resolve: {
               conditions,
-              preserveSymlinks: true,
               tsconfigPaths: true
             },
-            root: pathe.join(workspace.parentPath, workspace.name),
+            root,
             ssr: { resolve: { conditions } },
             test: {
               env: { VITEST_ENVIRONMENT: environment },
               environment,
               environmentOptions: {},
-              name: { color, label: workspace.name + ':' + environment },
+              name: { color, label },
               sequence: { groupOrder },
               setupFiles: [],
               typecheck: {
                 allowJs: false,
+                build: true,
                 checker: 'tsc',
                 enabled: env.mode === 'typecheck',
                 ignoreSourceErrors: false,
                 include: ['**/__tests__/*.spec-d.mts'],
                 only: true,
-                tsconfig: pathe.resolve('tsconfig.typecheck.json')
+                tsconfig: pathe.resolve(root, 'tsconfig.json')
               }
             }
           }
@@ -285,8 +278,6 @@ function config(this: void, env: ConfigEnv): ViteUserConfig {
       },
       setupFiles: [],
       snapshotFormat: {
-        callToJSON: true,
-        min: false,
         printBasicPrototype: false,
         printFunctionName: true
       },

@@ -6,7 +6,7 @@
     "customConditions": ["docast", "development"],
     "declaration": true,
     "declarationMap": true,
-    "lib": ["es2024"],
+    "lib": ["es2025"],
     "module": "esnext",
     "moduleResolution": "bundler",
     "newLine": "lf",
@@ -16,12 +16,14 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "resolveJsonModule": true,
+    "rewriteRelativeImportExtensions": true,
     "sourceMap": true,
     "target": "esnext",
     "verbatimModuleSyntax": true
   },
-  "exclude": ["**/dist", "**/node_modules", "coverage"],
+  "exclude": ["coverage/", "examples/", "node_modules/", "packages/"],
   "extends": "@tsconfig/strictest/tsconfig",
+  "include": ["**/*.mjs", "**/*.mts", "**/.*.mjs", "**/.*.mts"],
   "references": [
     {
       "path": "packages/docast-util-from-comments/tsconfig.build.json"

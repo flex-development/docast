@@ -6,7 +6,6 @@
     "customConditions": ["docast"],
     "declarationMap": false,
     "noEmitOnError": true,
-    "rewriteRelativeImportExtensions": true,
     "sourceMap": false,
     "target": "es2025"
   },

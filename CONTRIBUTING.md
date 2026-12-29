@@ -10,105 +10,124 @@ This includes, but is not limited to:
 
 ## Getting Started
 
-Follow the steps below to setup your local development environment:
+Follow the steps below to set up your local development environment:
 
-1. Clone repository
+1. Clone the repository
 
    ```sh
    git clone https://github.com/flex-development/docast
    cd docast
    ```
 
-2. Install binaries with [Homebrew][]
+   If contributing from a fork, clone your fork instead.
+
+2. Install the development tools
+
+   The repository's Node.js version is specified in [`.nvmrc`](.nvmrc).\
+   Use [nvm][] or an equivalent version manager.
+
+   ```sh
+   nvm install
+   nvm use
+   ```
+
+   If you use [Homebrew][], the repository's [`Brewfile`](Brewfile) can also be used to install development tools.
 
    ```sh
    brew bundle --file ./Brewfile
    ```
 
-3. Set node version
+3. Configure Git
+
+   [Configure commit signing][gpg-commit-signature-verification] if you have not already done so.\
+   Configure the identity used for commits in this repository.
 
    ```sh
-   nvm use
+   git config commit.gpgsign true
+   git config tag.gpgsign true
+   git config user.email <email>
+   git config user.name <name>
+   git config user.username <username>
    ```
 
-4. [Configure commit signing][gpg-commit-signature-verification]
+   See [`.gitconfig`](.github/.gitconfig) for a Git config example.\
+   These settings can be configured globally if you prefer,
+   but global configuration changes are not necessary for contributing.
 
-5. Update `~/.gitconfig`
-
-   ```sh
-   git config --global commit.gpgsign true
-   git config --global tag.gpgsign true
-   git config --global user.email <email>
-   git config --global user.name <name>
-   git config --global user.username <username>
-   ```
-
-   See [`.gitconfig`](.github/.gitconfig) for a global Git config example.
-
-6. Install dependencies
+4. Install dependencies
 
    ```sh
    yarn
    ```
 
-   **Note**: This project uses [Yarn 2][yarn].
-   Consult [`.yarnrc.yml`](.yarnrc.yml) for an overview of configuration options and required environment variables.
-   Furthermore, if you already have a global Yarn configuration, or any `YARN_*` environment variables set, an error
-   will be thrown if any settings conflict with the project's Yarn configuration, or the Yarn 2 API.
-   Missing environment variables will also yield an error.
+   Use the Yarn version specified by the project in [`package.json`](package.json).\
+   Consult [`.yarnrc.yml`](.yarnrc.yml) for configuration options and any required environment variables.\
+   Existing global Yarn settings and `YARN_*` environment variables can conflict with the project's configuration.
+   If installation fails, check those settings before changing the repository configuration.
 
-7. [ZSH][ohmyzsh] setup
+   Release, package publication, and coverage-upload credentials are not part of the ordinary contribution workflow.\
+   If a required configuration value is missing, ask a maintainer for guidance without sharing or requesting secrets.
 
-8. Update `$ZDOTDIR/.zprofile` (or your shell equivalent):
+### Optional Shell Setup
 
-   ```sh
-   # PATH
-   # 1. local node_modules
-   [ -d $PWD/node_modules/.bin ] && export PATH=$PWD/node_modules/.bin:$PATH
+The following configuration is used in the maintainer's ZSH environment.\
+It is not a requirement to use ZSH, [Oh My Zsh][ohmyzsh], or this particular shell setup.
 
-   # DOTENV ZSH PLUGIN
-   # https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/dotenv
-   export ZSH_DOTENV_FILE=.env.zsh
+If using ZSH, add the applicable settings to `$ZDOTDIR/.zprofile` (or `~/.zprofile` when `ZDOTDIR` is unset):
 
-   # GIT
-   # https://gist.github.com/troyfontaine/18c9146295168ee9ca2b30c00bd1b41e
-   export GIT_EMAIL=$(git config user.email)
-   export GIT_NAME=$(git config user.name)
-   export GIT_USERNAME=$(git config user.username)
-   export GPG_TTY=$(tty)
+```sh
+# PATH
+# 1. local node_modules
+[ -d $PWD/node_modules/.bin ] && export PATH=$PWD/node_modules/.bin:$PATH
 
-   # HOMEBREW
-   # https://brew.sh
-   export HOMEBREW_PREFIX=$(brew --prefix)
+# DOTENV ZSH PLUGIN
+# https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/dotenv
+export ZSH_DOTENV_FILE=.env.zsh
 
-   # NVM
-   # https://github.com/nvm-sh/nvm
-   export NVM_DIR=$HOME/.nvm
+# GIT
+# https://gist.github.com/troyfontaine/18c9146295168ee9ca2b30c00bd1b41e
+export GIT_EMAIL=$(git config user.email)
+export GIT_NAME=$(git config user.name)
+export GIT_USERNAME=$(git config user.username)
+export GPG_TTY=$(tty)
 
-   # YARN
-   export YARN_RC_FILENAME=.yarnrc.yml
-   ```
+# HOMEBREW
+# https://brew.sh
+export HOMEBREW_PREFIX=$(brew --prefix)
 
-9. Load `dotenv` plugin via `$ZDOTDIR/.zshrc`:
+# NVM
+# https://github.com/nvm-sh/nvm
+export NVM_DIR=$HOME/.nvm
 
-   ```zsh
-   plugins=(dotenv)
-   ```
+# YARN
+export YARN_RC_FILENAME=.yarnrc.yml
+```
 
-10. Reload shell
+If using [Oh My Zsh][ohmyzsh] and its dotenv plugin, add `dotenv` to your existing `plugins` list in `$ZDOTDIR/.zshrc`:
 
-    ```sh
-    exec $SHELL
-    ```
+```sh
+plugins=(dotenv)
+```
+
+Reload the shell after updating your configuration:
+
+```sh
+exec $SHELL
+```
 
 ### Environment Variables
 
-| name                |
-| ------------------- |
-| `CODECOV_TOKEN`     |
-| `HOMEBREW_BREWFILE` |
-| `NODE_NO_WARNINGS`  |
-| `ZSH_DOTENV_FILE`   |
+| name                | purpose                                       |
+| :------------------ | :-------------------------------------------- |
+| `CODECOV_TOKEN`     | Coverage or bundle analysis upload credential |
+| `HOMEBREW_BREWFILE` | Homebrew bundle configuration                 |
+| `NODE_NO_WARNINGS`  | Optional Node.js warning configuration        |
+| `ZSH_DOTENV_FILE`   | Optional dotenv plugin configuration          |
+
+Codecov bundle analysis is enabled during builds in CI environments.\
+Local development does not require publishing or uploading reports to the project's services.
+
+**Do not commit environment files containing credentials**.
 
 #### GitHub Actions
 
@@ -124,7 +143,7 @@ See [`.github/.gitconfig`](.github/.gitconfig) for an exhaustive list.
 
 [Husky][] is used to locally enforce coding and commit message standards.
 
-Any code merged into the [trunk](#branching-model) must confront the following criteria:
+Any code merged into the [trunk](#branching-model) must meet the following criteria:
 
 - changes should be discussed prior to implementation
 - changes have been tested properly
@@ -137,7 +156,7 @@ This project follows a [Trunk Based Development][tbd] workflow,
 specifically the [short-lived branch style][tbd-short-lived-feature-branches].
 
 - Trunk Branch: `main`
-- Short-Lived Branches: `feat/*`, `hotfix/*`, `release/*`
+- Short-Lived Branches: `feat/*` (including `feat/fix/*`), `hotfix/*`, `release/*`
 
 #### Branch Naming Conventions
 
@@ -163,14 +182,14 @@ and uses [commitlint][] to enforce those standards.
 This means every commit must conform to the following format:
 
 ```zsh
-<type>[scope][!]: <description>
- │     │      │    │
- │     │      │    │
- │     │      │    └─⫸ summary in present tense (lowercase without punctuation)
- │     │      │
- │     │      └─⫸ optional breaking change flag
+<type>[(scope)][!]: <description>
+ │     │        │    │
+ │     │        │    │
+ │     │        │    └─⫸ summary in present tense (lowercase without punctuation)
+ │     │        │
+ │     │        └─⫸ optional breaking change flag
  │     │
- │     └─⫸ see .commitlintrc.ts
+ │     └─⫸ see .commitlintrc.mts
  │
  └─⫸ build|ci|chore|docs|feat|fix|perf|refactor|revert|style|test|wip
 
@@ -193,15 +212,15 @@ This means every commit must conform to the following format:
 - `refactor`: Code improvements
 - `revert`: Revert past changes
 - `style`: Changes that do not affect the meaning of the code
-- `test`: Change that impact the test suite
+- `test`: Changes that impact the test suite
 - `wip`: Working on changes, but you need to go to bed \:wink:
 
-e.g:
+For example:
 
 - `build(deps-dev): bump cspell from 6.7.0 to 6.8.0`
 - `perf: lighten initial load`
 
-See [`.commitlintrc.ts`](.commitlintrc.ts) to view all commit guidelines.
+See [`.commitlintrc.mts`](.commitlintrc.mts) to view all commit guidelines.
 
 ### Code Style
 
@@ -212,9 +231,43 @@ See [`.commitlintrc.ts`](.commitlintrc.ts) to view all commit guidelines.
 
 ### Making Changes
 
-This repository is formatted as a monorepo.
+This repository is organized as a monorepo.
 
-The source code for each package is located in its `src` directory.
+| directory                | purpose                                                                   |
+| :----------------------- | :------------------------------------------------------------------------ |
+| [`packages/`](packages/) | Published ecosystem packages                                              |
+| [`examples/`](examples/) | Example parsers and extensions used to demonstrate and test the ecosystem |
+
+Each workspace has its own package manifest and source code in its `src` directory.
+
+The examples are also an integration and regression testing environment.
+When a change affects shared parsing or compilation behavior,
+add or update tests in both the relevant package and an example where appropriate.
+
+Keep language-specific behavior in the appropriate parser or extension.
+Promote functionality into a shared package when it is a reusable primitive needed by multiple implementations.
+
+#### Building Packages
+
+Run the build from the repository root:
+
+```sh
+yarn build
+```
+
+The build emits JavaScript and type declarations with TypeScript, then bundles package entry points with Rollup.
+
+Package bundling derives its entry points from workspace `exports` fields,
+and orders the packages so internal production dependencies are built first.
+
+The Rollup package build operates on `packages/`.
+Example workspaces are used for development, demonstrations,
+and testing rather than included as package publication targets by that build.
+
+When adding or changing an entry point, update its package manifest and documentation,
+and verify that the generated runtime and declaration files match the public export map.
+
+Do not edit generated files in `dist/` by hand.
 
 ### Documentation
 
@@ -226,7 +279,18 @@ Before making a pull request, be sure your code is well documented, as it will b
 
 This project uses [Vitest][] to run tests.
 
-Be sure to use [`it.skip`][vitest-test-skip] or [`it.todo`][vitest-test-todo] where appropriate.
+Add regression tests for fixes and tests demonstrating the behavior of new features.
+Test the relevant package in isolation where practical, and run the monorepo suite to verify integrations.
+
+The test suite exercises package and example workspaces.\
+The configured runtime environments are:
+
+- Node.js (`node`)
+- Happy DOM (`happy-dom`)
+- Edge Runtime (`edge-runtime`)
+
+Use [`it.skip`][vitest-test-skip] or [`it.todo`][vitest-test-todo] for deliberately deferred tests where appropriate.\
+**Do not use them to hide failing regressions**.
 
 #### Running Tests
 
@@ -239,35 +303,39 @@ Be sure to use [`it.skip`][vitest-test-skip] or [`it.todo`][vitest-test-todo] wh
 - `yarn typecheck`
 - `yarn typecheck:ui`
 
+Before submitting changes, run the relevant tests, coverage checks, and typechecks.
+
 #### Code Coverage
 
 Code coverage is reported using [Codecov][].
 
-To manually upload coverage reports:
+Files included in coverage are subject to per-file thresholds of `100%` for statements, branches, functions, and lines.
+This includes certain example parser and compiler implementations so their behavior is demonstrated by tests.
 
-1. Retrieve `CODECOV_TOKEN` from a maintainer
+The Vitest configuration is the source of truth for included and excluded files.\
+**Do not weaken coverage thresholds or introduce unnecessary coverage exclusions to make a change pass**.
 
-2. Add `CODECOV_TOKEN` to `.env.repo`
+A local coverage run does not require uploading reports.
 
-3. Reload shell
+#### Manually Uploading Coverage Reports (Maintainers)
 
-   ```sh
-   exec $SHELL
-   ```
+Manual coverage uploads are an optional maintainer workflow.
 
-4. Install [Codecov Uploader][codecov-uploader]
+1. Configure the authorized `CODECOV_TOKEN` in your local environment
+   - for example, in an untracked `.env.repo` if your shell setup loads that file
+2. Install [Codecov Uploader][codecov-uploader]
+3. Run `yarn test:cov:upload`
 
-5. Run `yarn codecov`
+**Never commit the upload token or include it in issue reports or pull requests**.
 
 ### Getting Help
 
-If you need help, make note of any issues in their respective files in the form of a [JSDoc comment][jsdoc].
-If you need help with a test, don't forget to use [`it.skip`][vitest-test-skip] and/or [`it.todo`][vitest-test-todo].
-Afterwards, [start a discussion in the Q\&A category][qa].
+If you need help, document the issue and include a minimal reproduction or an isolated test where possible.\
+Then [start a discussion in the Q\&A category][qa].
 
 ## Labels
 
-This project uses a well-defined list of labels to organize issues and pull requests.
+This project uses a well-defined list of labels to organize issues and pull requests.\
 Most labels are scoped (i.e: `status:`).
 
 A list of labels can be found in [`.github/infrastructure.yml`](.github/infrastructure.yml).
@@ -282,9 +350,9 @@ Before opening an issue, make sure you have:
 
 If you haven't found a related open issue, or feel that a closed issue should be re-visited, open a new issue.
 
-A well-written issue
+A well-written issue:
 
-- contains a well-written summary of the bug, feature, or improvement
+- contains a clear summary of the bug, feature, or improvement
 - contains a [minimal, reproducible example][mre] (if applicable)
 - includes links to related articles and documentation (if any)
 - includes an emoji in the title \:wink:
@@ -319,35 +387,39 @@ PR titles are expected to adhere to the same rules.
 
 ## Merge Strategies
 
-In every repository, the `rebase and merge` and `squash and merge` options are enabled.
+The `rebase and merge` and `squash and merge` options are enabled in this repository.
 
-- **rebase and merge**: PR has one commit or commits that are not grouped
-- **squash and merge**: PR has one commit or a group of commits
+- **rebase and merge**: preserve individually meaningful commits
+- **squash and merge**: combine commits that should be treated as a single change
 
-When squashing, be sure to follow [commit message standards](#commit-messages):
+When squashing, use a commit message that follows [commit message standards](#commit-messages):
 
 ```zsh
-<type>[scope][!]:<pull-request-title> (#pull-request-n)
- │     │      │   │                    │
- │     │      │   │                    │
- │     │      │   │                    └─⫸ check pull request
- │     │      │   │
- │     │      │   └─⫸ lowercase title
- │     │      │
- │     │      └─⫸ optional breaking change flag
+<type>[(scope)][!]:<pull-request-title> (#pull-request-n)
+ │     │        │   │                    │
+ │     │        │   │                    │
+ │     │        │   │                    └─⫸ check pull request
+ │     │        │   │
+ │     │        │   └─⫸ lowercase title
+ │     │        │
+ │     │        └─⫸ optional breaking change flag
  │     │
- │     └─⫸ see .commitlintrc.ts
+ │     └─⫸ see .commitlintrc.mts
  │
  └─⫸ build|ci|chore|docs|feat|fix|perf|refactor|release|revert|style|test
 ```
 
-e.g:
+For example:
 
-- `ci(workflows): simplify release workflow #24`
-- `refactor: project architecture #21`
-- `release: 1.0.0 #13`
+- `ci(workflows): simplify release workflow (#24)`
+- `refactor: project architecture (#21)`
+
+Preserve any required breaking-change notes in the resulting commit.
 
 ## Release Lifecycle
+
+This section describes the maintainer release workflow.\
+Ordinary contributors do not need to create releases.
 
 > 👉 **Note**: Release publication is executed via GitHub workflow.\
 > This is so invalid or malicious versions cannot be published without merging those changes into `main` first.
@@ -370,14 +442,14 @@ e.g:
       - create and push new tags
       - create and publish github releases
 
-## Deployment
+## Package Publication
 
 > 👉 **Note**: Package publication is executed via GitHub workflow.\
 > This is so invalid or malicious versions cannot be published without merging those changes into `main` first.
 
 After a release is published, the [`publish`](.github/workflows/publish.yml) workflow will:
 
-- publish packages to [github package registry][gpr]
+- publish packages to [github packages][gpr]
 - publish packages to [npm][]
 
 [codecov-uploader]: https://docs.codecov.com/docs/codecov-uploader
@@ -408,6 +480,8 @@ After a release is published, the [`publish`](.github/workflows/publish.yml) wor
 
 [npm]: https://npmjs.com
 
+[nvm]: https://github.com/nvm-sh/nvm
+
 [ohmyzsh]: https://github.com/ohmyzsh/ohmyzsh
 
 [qa]: https://github.com/flex-development/docast/discussions/new?category=q-a
@@ -421,8 +495,6 @@ After a release is published, the [`publish`](.github/workflows/publish.yml) wor
 [vitest-test-todo]: https://vitest.dev/api/#test-todo
 
 [vitest]: https://vitest.dev
-
-[yarn]: https://yarnpkg.com/getting-started
 
 [yarn-version]: https://yarnpkg.com/cli/version
 

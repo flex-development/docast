@@ -3,13 +3,28 @@
  * @module docast/content/phrasing
  */
 
-import type { CommentLinePrefix, InlineTag } from '@flex-development/docast'
+import type {
+  CharacterEscape,
+  CommentLinePrefix,
+  HexEscape,
+  InlineTag,
+  LinePrefix,
+  NulEscape,
+  UnicodeEscape,
+  Whitespace
+} from '@flex-development/docast'
 import type mdast from 'mdast'
 
 declare module 'mdast' {
   interface PhrasingContentMap {
+    characterEscape: CharacterEscape
     commentLinePrefix: CommentLinePrefix
+    hexEscape: HexEscape
     inlineTag: InlineTag
+    linePrefix: LinePrefix
+    nulEscape: NulEscape
+    unicodeEscape: UnicodeEscape
+    whitespace: Whitespace
   }
 }
 

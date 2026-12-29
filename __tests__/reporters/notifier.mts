@@ -6,7 +6,6 @@
 
 import ci from 'is-ci'
 import notifier from 'node-notifier'
-import type { Notification } from 'node-notifier/notifiers/notificationcenter'
 import { performance } from 'node:perf_hooks'
 import { promisify } from 'node:util'
 import type { SerializedError } from 'vitest'
@@ -132,16 +131,16 @@ class Notifier implements Reporter {
 
       message = String.raw`
         ${tests.passed.length} tests passed in ${
-        time > 1000
-          ? `${(time / 1000).toFixed(2)}ms`
-          : `${Math.round(time)}ms`
-      }
+          time > 1000
+            ? `${(time / 1000).toFixed(2)}ms`
+            : `${Math.round(time)}ms`
+        }
       `
 
       title = '\u2705 Passed'
     }
 
-    return void await promisify<Notification>(notifier.notify.bind(notifier))({
+    return void await promisify(notifier.notify.bind(notifier))({
       message,
       sound: true,
       timeout: 15,

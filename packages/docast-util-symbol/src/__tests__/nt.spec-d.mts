@@ -3,8 +3,9 @@
  * @module docast-util-symbol/tests/unit-d/nt
  */
 
-import type { AnyNode } from '@flex-development/docast'
+import type { Root } from '@flex-development/docast'
 import type { ReadonlyKeys } from '@flex-development/tutils'
+import type { InclusiveDescendant } from '@flex-development/unist-util-types'
 import { describe, expectTypeOf, it } from 'vitest'
 import type testSubject from '../nt.mts'
 
@@ -17,7 +18,7 @@ describe('unit-d:nt', () => {
 
   it('should map all node types', () => {
     // Arrange
-    type Expect = AnyNode['type']
+    type Expect = InclusiveDescendant<Root>['type'] | 'fragment'
 
     // Expect
     expectTypeOf<Expect>().exclude<keyof TestSubject>().toEqualTypeOf<never>()

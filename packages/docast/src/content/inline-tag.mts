@@ -30,9 +30,14 @@ type InlineTagContent = InlineTagContentMap[keyof InlineTagContentMap]
  * @extends {PhrasingContentMap}
  */
 interface InlineTagContentMap extends PhrasingContentMap {
+  characterEscape: never
   commentLinePrefix: never
+  hexEscape: never
   identifier: Identifier
   inlineTag: never
+  linePrefix: never
+  nulEscape: never
+  unicodeEscape: never
 }
 
 export type { InlineTagContent, InlineTagContentMap }
