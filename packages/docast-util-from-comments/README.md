@@ -5,11 +5,11 @@
 [![npm downloads](https://img.shields.io/npm/dm/@flex-development/docast-util-from-comments.svg)](https://www.npmcharts.com/compare/@flex-development/docast-util-from-comments?interval=30)
 [![minified bundle size](https://badgen.net/bundlephobia/min/@flex-development/docast-util-from-comments?cache)](https://bundlephobia.com/package/@flex-development/docast-util-from-comments)
 [![install size](https://packagephobia.now.sh/badge?p=@flex-development/docast-util-from-comments)](https://packagephobia.now.sh/result?p=@flex-development/docast-util-from-comments)
-[![tree shaking suppport](https://badgen.net/bundlephobia/tree-shaking/@flex-development/docast-util-from-comments)](https://bundlephobia.com/package/@flex-development/docast-util-from-comments)
+[![tree shaking support](https://badgen.net/bundlephobia/tree-shaking/@flex-development/docast-util-from-comments)](https://bundlephobia.com/package/@flex-development/docast-util-from-comments)
 [![module type: esm](https://img.shields.io/badge/module%20type-esm-brightgreen)](https://github.com/voxpelli/badges-cjs-esm)
 [![license](https://img.shields.io/github/license/flex-development/docast)](LICENSE.md)
 
-[docast][] utility to turn comments into syntax trees.
+[`docast`][docast] utility to turn comments into syntax trees
 
 ## Contents
 
@@ -19,7 +19,10 @@
 - [Use](#use)
 - [API](#api)
 - [Types](#types)
-- [Contribute](#contribute)
+- [Project](#project)
+  - [Version](#version)
+  - [Contribute](#contribute)
+  - [Sponsor](#sponsor)
 
 ## What is this?
 
@@ -88,8 +91,8 @@ By interacting with this repository, organization, or community you agree to abi
 
 ### Sponsor
 
-Small primitives power larger systems.
-Support long-term stability by sponsoring Flex Development.
+Small primitives power larger systems.\
+Support long term stability by [sponsoring Flex Development][sponsor].
 
 [code-of-conduct]: ../../CODE_OF_CONDUCT.md
 
@@ -102,6 +105,8 @@ Support long-term stability by sponsoring Flex Development.
 [esmsh]: https://esm.sh
 
 [semver]: https://semver.org
+
+[sponsor]: https://github.com/sponsors/flex-development
 
 [typescript]: https://www.typescriptlang.org
 

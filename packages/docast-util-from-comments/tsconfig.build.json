@@ -16,6 +16,9 @@
       "path": "../docast-compiler-types/tsconfig.build.json"
     },
     {
+      "path": "../docast-util-builder/tsconfig.build.json"
+    },
+    {
       "path": "../docast-util-symbol/tsconfig.build.json"
     }
   ]

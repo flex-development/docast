@@ -21,6 +21,7 @@ const config: UserConfig = {
       'docast',
       'ecosystem',
       'examples',
+      'util-builder',
       'util-from-comments',
       'util-symbol'
     ])]

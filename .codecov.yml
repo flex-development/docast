@@ -24,6 +24,10 @@ component_management:
       - type: project
         target: 100%
   individual_components:
+    - component_id: docast-util-builder
+      name: docast-util-builder
+      paths:
+        - packages/docast-util-builder/**/*.mts
     - component_id: docast-util-from-comments
       name: docast-util-from-comments
       paths:

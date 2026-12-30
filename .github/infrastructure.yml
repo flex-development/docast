@@ -24,6 +24,7 @@ branches:
           - context: add-to-project
           - context: artifacts (@flex-development/docast)
           - context: artifacts (@flex-development/docast-compiler-types)
+          - context: artifacts (@flex-development/docast-util-builder)
           - context: artifacts (@flex-development/docast-util-from-comments)
           - context: artifacts (@flex-development/docast-util-symbol)
           - context: auto-merge
@@ -32,6 +33,7 @@ branches:
           - context: codecov/changes
           - context: codecov/patch
           - context: codecov/project
+          - context: codecov/project/docast-util-builder
           - context: codecov/project/docast-util-from-comments
           - context: codecov/project/docast-util-symbol
           - context: commitlint
@@ -92,6 +94,9 @@ labels:
     color: c6cde1
   - name: package:docast-compiler-types
     description: '@flex-development/docast-compiler-types'
+    color: c6cde1
+  - name: package:docast-util-builder
+    description: '@flex-development/docast-util-builder'
     color: c6cde1
   - name: package:docast-util-from-comments
     description: '@flex-development/docast-util-from-comments'
