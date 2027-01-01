@@ -57,9 +57,9 @@
   },
   "types": "./dist/index.d.mts",
   "dependencies": {
-    "@flex-development/docast": "workspace:1.0.0-beta.6",
+    "@flex-development/docast": "workspace:1.0.0-beta.7",
     "@flex-development/docast-compiler-types": "workspace:0.0.0",
-    "@flex-development/docast-util-symbol": "workspace:0.0.0",
+    "@flex-development/docast-util-symbol": "workspace:1.0.0-alpha.1",
     "@flex-development/docmark": "1.0.0-alpha.25",
     "@flex-development/docmark-util-symbol": "1.0.0-alpha.14",
     "@flex-development/docmark-util-types": "1.0.0-alpha.23",
