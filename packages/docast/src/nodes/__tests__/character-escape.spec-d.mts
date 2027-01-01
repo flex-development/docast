@@ -6,7 +6,6 @@
 import type {
   CharacterEscapeValue,
   Data,
-  EscapeMarker,
   Parent
 } from '@flex-development/docast'
 import type { OptionalKeys, RequiredKeys } from '@flex-development/tutils'
@@ -24,13 +23,11 @@ describe('unit-d:nodes/CharacterEscape', () => {
     expectTypeOf<Subject>().toExtend<Parent>()
   })
 
-  it('should match [children: [EscapeMarker, CharacterEscapeValue]]', () => {
-    // Arrange
-    type Expect = [EscapeMarker, CharacterEscapeValue]
-
-    // Expect
+  it('should match [children: [CharacterEscapeValue]]', () => {
     expectTypeOf<Required>().extract<'children'>().not.toBeNever()
-    expectTypeOf<Subject>().toHaveProperty('children').toEqualTypeOf<Expect>()
+    expectTypeOf<Subject>()
+      .toHaveProperty('children')
+      .toEqualTypeOf<[CharacterEscapeValue]>()
   })
 
   it('should match [data?: CharacterEscapeData | undefined]', () => {

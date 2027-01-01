@@ -29,7 +29,6 @@ describe('unit-d:nodes/Namepath', () => {
   })
 
   it('should match [children: [Identifier, ...(Identifier | NamepathConnector)[]]]', () => {
-    // Arrange
     expectTypeOf<Required>().extract<'children'>().not.toBeNever()
     expectTypeOf<Subject>()
       .toHaveProperty('children')

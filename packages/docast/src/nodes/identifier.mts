@@ -3,7 +3,7 @@
  * @module docast/nodes/Identifier
  */
 
-import type { Data, Literal } from '@flex-development/docast'
+import type { Data, Node } from '@flex-development/docast'
 
 /**
  * Info associated with identifiers.
@@ -17,11 +17,11 @@ interface IdentifierData extends Data {}
 /**
  * An identifier.
  *
- * @see {@linkcode Literal}
+ * @see {@linkcode Node}
  *
- * @extends {Literal}
+ * @extends {Node}
  */
-interface Identifier extends Literal {
+interface Identifier extends Node {
   /**
    * Info from the ecosystem.
    *
@@ -32,16 +32,16 @@ interface Identifier extends Literal {
   data?: IdentifierData | undefined
 
   /**
+   * The identifier text.
+   */
+  name: string
+
+  /**
    * The node type.
    *
    * @override
    */
   type: 'identifier'
-
-  /**
-   * The identifier text.
-   */
-  value: string
 }
 
 export type { Identifier as default, IdentifierData }

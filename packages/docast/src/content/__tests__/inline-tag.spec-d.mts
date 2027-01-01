@@ -4,7 +4,12 @@
  */
 
 import type NodeObject from '#tests/types/node-object'
-import type { Identifier, PhrasingContentMap } from '@flex-development/docast'
+import type {
+  Identifier,
+  StringContentMap,
+  Text,
+  Whitespace
+} from '@flex-development/docast'
 import { describe, expectTypeOf, it } from 'vitest'
 import type * as TestSubject from '../inline-tag.mts'
 
@@ -21,56 +26,24 @@ describe('unit-d:content/inlineTag', () => {
   })
 
   describe('InlineTagContentMap', () => {
-    it('should extend PhrasingContentMap', () => {
+    it('should extend StringContentMap', () => {
       expectTypeOf<TestSubject.InlineTagContentMap>()
-        .toExtend<PhrasingContentMap>()
-    })
-
-    it('should match [characterEscape: never]', () => {
-      expectTypeOf<TestSubject.InlineTagContentMap>()
-        .toHaveProperty('characterEscape')
-        .toEqualTypeOf<never>()
-    })
-
-    it('should match [commentLinePrefix: never]', () => {
-      expectTypeOf<TestSubject.InlineTagContentMap>()
-        .toHaveProperty('commentLinePrefix')
-        .toEqualTypeOf<never>()
-    })
-
-    it('should match [hexEscape: never]', () => {
-      expectTypeOf<TestSubject.InlineTagContentMap>()
-        .toHaveProperty('hexEscape')
-        .toEqualTypeOf<never>()
-    })
-
-    it('should match [inlineTag: never]', () => {
-      expectTypeOf<TestSubject.InlineTagContentMap>()
-        .toHaveProperty('inlineTag')
-        .toEqualTypeOf<never>()
-    })
-
-    it('should match [linePrefix: never]', () => {
-      expectTypeOf<TestSubject.InlineTagContentMap>()
-        .toHaveProperty('linePrefix')
-        .toEqualTypeOf<never>()
-    })
-
-    it('should match [nulEscape: never]', () => {
-      expectTypeOf<TestSubject.InlineTagContentMap>()
-        .toHaveProperty('nulEscape')
-        .toEqualTypeOf<never>()
-    })
-
-    it('should match [unicodeEscape: never]', () => {
-      expectTypeOf<TestSubject.InlineTagContentMap>()
-        .toHaveProperty('unicodeEscape')
-        .toEqualTypeOf<never>()
+        .toExtend<StringContentMap>()
     })
 
     it('should match NodeObject<Identifier>', () => {
       expectTypeOf<TestSubject.InlineTagContentMap>()
         .toExtend<NodeObject<Identifier>>()
+    })
+
+    it('should match NodeObject<Text>', () => {
+      expectTypeOf<TestSubject.InlineTagContentMap>()
+        .toExtend<NodeObject<Text>>()
+    })
+
+    it('should match NodeObject<Whitespace>', () => {
+      expectTypeOf<TestSubject.InlineTagContentMap>()
+        .toExtend<NodeObject<Whitespace>>()
     })
   })
 })

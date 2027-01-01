@@ -3,7 +3,11 @@
  * @module docast/nodes/TypeMetadata
  */
 
-import type { Data, Parent, TypeExpression } from '@flex-development/docast'
+import type {
+  Data,
+  Parent,
+  TypeMetadataContent
+} from '@flex-development/docast'
 
 /**
  * Info associated with type metadata.
@@ -25,11 +29,11 @@ interface TypeMetadata extends Parent {
   /**
    * The list of children.
    *
-   * @see {@linkcode TypeExpression}
+   * @see {@linkcode TypeMetadataContent}
    *
    * @override
    */
-  children: [expression: TypeExpression]
+  children: [TypeMetadataContent, ...TypeMetadataContent[]]
 
   /**
    * Info from the ecosystem.
@@ -39,11 +43,6 @@ interface TypeMetadata extends Parent {
    * @override
    */
   data?: TypeMetadataData | undefined
-
-  /**
-   * The raw type expression.
-   */
-  raw: string
 
   /**
    * The node type.

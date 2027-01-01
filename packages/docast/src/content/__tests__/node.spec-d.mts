@@ -8,7 +8,6 @@ import type {
   InclusiveDescendant,
   Type
 } from '@flex-development/unist-util-types'
-import type mdast from 'mdast'
 import { describe, expectTypeOf, it } from 'vitest'
 import type * as TestSubject from '../node.mts'
 
@@ -25,7 +24,15 @@ describe('unit-d:content/node', () => {
   })
 
   describe('NodeMap', () => {
-    type Test = Exclude<InclusiveDescendant<Root>, mdast.RootContent>
+    type Test = InclusiveDescendant<Root>
+
+    it('should map node types', () => {
+      // Arrange
+      type Expect = { [K in Type<Test>]: Extract<Test, { type: K }> }
+
+      // Expect
+      expectTypeOf<TestSubject.NodeMap>().toEqualTypeOf<Expect>()
+    })
 
     it('should register all docast nodes', () => {
       // Arrange

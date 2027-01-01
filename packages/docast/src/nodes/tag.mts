@@ -9,7 +9,8 @@ import type {
   Parent,
   TagName,
   TypeMetadata,
-  UntypedTagContent
+  UntypedTagContent,
+  Whitespace
 } from '@flex-development/docast'
 
 /**
@@ -24,8 +25,8 @@ interface TagData extends Data {}
 /**
  * Top-level metadata.
  *
- * Tags should be the only element on their line, except in cases where special
- * meaning is assigned to succeeding text.
+ * Tags should be the only element on their line,
+ * except in cases where special meaning is assigned to succeeding text.
  * All text following a tag name, up until the start of the next tag name or a
  * comment closer, is considered to be **tag content**.
  *
@@ -37,9 +38,11 @@ interface Tag extends Parent {
   /**
    * The list of children.
    *
+   * @see {@linkcode Namepath}
    * @see {@linkcode TagName}
    * @see {@linkcode TypeMetadata}
    * @see {@linkcode UntypedTagContent}
+   * @see {@linkcode Whitespace}
    *
    * @override
    */
@@ -49,6 +52,34 @@ interface Tag extends Parent {
     | [
       name: TagName,
       type: TypeMetadata,
+      namepath: Namepath,
+      ...UntypedTagContent[]
+    ]
+    | [
+      name: TagName,
+      whitespace: Whitespace,
+      Namepath | TypeMetadata,
+      ...UntypedTagContent[]
+    ]
+    | [
+      name: TagName,
+      whitespace: Whitespace,
+      type: TypeMetadata,
+      namepath: Namepath,
+      ...UntypedTagContent[]
+    ]
+    | [
+      name: TagName,
+      TypeMetadata,
+      whitespace: Whitespace,
+      namepath: Namepath,
+      ...UntypedTagContent[]
+    ]
+    | [
+      name: TagName,
+      whitespace: Whitespace,
+      type: TypeMetadata,
+      whitespace: Whitespace,
       namepath: Namepath,
       ...UntypedTagContent[]
     ]

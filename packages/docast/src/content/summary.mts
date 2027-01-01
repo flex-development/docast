@@ -3,14 +3,18 @@
  * @module docast/content/summary
  */
 
-import type { PhrasingContentMap } from '@flex-development/docast'
-import type mdast from 'mdast'
+import type {
+  BlockContentMap,
+  DefinitionContentMap,
+  FrontmatterContentMap,
+  PhrasingContentMap
+} from '@flex-development/docast'
 
 /**
  * Union of registered docast nodes that can occur where summary content
  * is expected.
  *
- * To register custom docast nodes, augment {@linkcode SummaryContentMap}.\
+ * To register custom nodes, augment {@linkcode SummaryContentMap}.\
  * They will be added to this union automatically.
  */
 type SummaryContent = SummaryContentMap[keyof SummaryContentMap]
@@ -18,6 +22,11 @@ type SummaryContent = SummaryContentMap[keyof SummaryContentMap]
 /**
  * Registry of docast nodes that can occur where {@linkcode SummaryContent}
  * is expected.
+ *
+ * Summary content represents the introductory content of a comment.\
+ * It may contain block content, definitions, and phrasing content.
+ *
+ * The summary precedes subsequent documentation syntax, such as tags.
  *
  * This interface can be augmented to register custom nodes.
  *
@@ -28,9 +37,18 @@ type SummaryContent = SummaryContentMap[keyof SummaryContentMap]
  *    }
  *  }
  *
+ * @see {@linkcode BlockContentMap}
+ * @see {@linkcode DefinitionContentMap}
+ * @see {@linkcode FrontmatterContentMap}
+ * @see {@linkcode PhrasingContentMap}
+ *
+ * @extends {BlockContentMap}
+ * @extends {DefinitionContentMap}
+ * @extends {FrontmatterContentMap}
  * @extends {PhrasingContentMap}
- * @extends {mdast.RootContentMap}
  */
-interface SummaryContentMap extends PhrasingContentMap, mdast.RootContentMap {}
+interface SummaryContentMap
+  extends BlockContentMap, DefinitionContentMap, FrontmatterContentMap,
+    PhrasingContentMap {}
 
 export type { SummaryContent, SummaryContentMap }

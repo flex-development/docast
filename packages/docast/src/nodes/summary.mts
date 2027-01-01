@@ -15,7 +15,10 @@ import type { Data, Parent, SummaryContent } from '@flex-development/docast'
 interface SummaryData extends Data {}
 
 /**
- * Text located at the **beginning** of a comment, before any other syntax.
+ * The introductory content of a comment.
+ *
+ * A summary may contain or follow optional frontmatter,
+ * and precedes subsequent documentation metadata, such as tags.
  *
  * @see {@linkcode Parent}
  *

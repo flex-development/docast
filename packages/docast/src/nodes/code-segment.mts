@@ -20,7 +20,7 @@ import type {
 interface CodeSegmentData extends Data {}
 
 /**
- * An abstract representation of a source language AST (or CST) node that a
+ * An abstract representation of a source language's syntax tree node that a
  * comment documents.
  *
  * @see {@linkcode Parent}
@@ -47,11 +47,13 @@ interface CodeSegment extends Parent {
   data?: CodeSegmentData | undefined
 
   /**
-   * The source language AST node type.
+   * The source language AST or CST node type.
    *
    * @see {@linkcode CodeSegmentName}
    */
-  name?: CodeSegmentName extends never ? string : CodeSegmentName | undefined
+  name?:
+    | (CodeSegmentName extends never ? string : CodeSegmentName)
+    | undefined
 
   /**
    * The node type.

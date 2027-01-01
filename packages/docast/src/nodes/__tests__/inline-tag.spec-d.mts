@@ -38,11 +38,6 @@ describe('unit-d:nodes/InlineTag', () => {
       .toEqualTypeOf<SubjectData | undefined>()
   })
 
-  it('should match [name: string]', () => {
-    expectTypeOf<Required>().extract<'name'>().not.toBeNever()
-    expectTypeOf<Subject>().toHaveProperty('name').toEqualTypeOf<string>()
-  })
-
   it('should match [type: "inlineTag"]', () => {
     expectTypeOf<Required>().extract<'type'>().not.toBeNever()
     expectTypeOf<Subject>().toHaveProperty('type').toEqualTypeOf<'inlineTag'>()

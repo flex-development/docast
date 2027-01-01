@@ -3,7 +3,7 @@
  * @module docast/nodes/tests/unit-d/Parent
  */
 
-import type { Child, Node } from '@flex-development/docast'
+import type { Node } from '@flex-development/docast'
 import type { RequiredKeys } from '@flex-development/tutils'
 import { describe, expectTypeOf, it } from 'vitest'
 import type TestSubject from '../parent.mts'
@@ -15,10 +15,10 @@ describe('unit-d:nodes/Parent', () => {
     expectTypeOf<TestSubject>().toExtend<Node>()
   })
 
-  it('should match [children: Child[]]', () => {
+  it('should match [children: Node[]]', () => {
     expectTypeOf<Required>().extract<'children'>().not.toBeNever()
     expectTypeOf<TestSubject>()
       .toHaveProperty('children')
-      .toEqualTypeOf<Child[]>()
+      .toEqualTypeOf<Node[]>()
   })
 })

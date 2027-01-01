@@ -7,8 +7,8 @@ import type NodeObject from '#tests/types/node-object'
 import type {
   CommentPadding,
   Summary,
-  Tag,
-  Whitespace
+  SummaryContentMap,
+  Tag
 } from '@flex-development/docast'
 import { describe, expectTypeOf, it } from 'vitest'
 import type * as TestSubject from '../comment.mts'
@@ -26,31 +26,35 @@ describe('unit-d:content/comment', () => {
   })
 
   describe('CommentContentMap', () => {
-    it('should extend NodeObject<CommentPadding>', () => {
+    it('should extend SummaryContentMap', () => {
+      expectTypeOf<TestSubject.CommentContentMap>()
+        .toExtend<SummaryContentMap>()
+    })
+
+    it('should match NodeObject<CommentPadding>', () => {
       expectTypeOf<TestSubject.CommentContentMap>()
         .toExtend<NodeObject<CommentPadding>>()
     })
 
-    it('should extend NodeObject<Summary>', () => {
+    it('should match NodeObject<Summary>', () => {
       expectTypeOf<TestSubject.CommentContentMap>()
         .toExtend<NodeObject<Summary>>()
     })
 
-    it('should extend NodeObject<Tag>', () => {
+    it('should match NodeObject<Tag>', () => {
       expectTypeOf<TestSubject.CommentContentMap>()
         .toExtend<NodeObject<Tag>>()
-    })
-
-    it('should extend NodeObject<Whitespace>', () => {
-      expectTypeOf<TestSubject.CommentContentMap>()
-        .toExtend<NodeObject<Whitespace>>()
     })
   })
 
   describe('FreeformCommentContent', () => {
-    it('should equal Exclude<CommentContent, Summary>', () => {
+    it('should exclude Summary from CommentContent', () => {
+      // Arrange
+      type Expect = Exclude<TestSubject.CommentContent, Summary>
+
+      // Expect
       expectTypeOf<TestSubject.FreeformCommentContent>()
-        .toEqualTypeOf<Exclude<TestSubject.CommentContent, Summary>>()
+        .toEqualTypeOf<Expect>()
     })
   })
 })

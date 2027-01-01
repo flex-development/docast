@@ -17,7 +17,8 @@ interface TagNameData extends Data {}
 /**
  * A tag name.
  *
- * A tag name consists of an at-sign (`@`) followed by an identifier.
+ * A tag name consists of an at-sign (`@`) followed by an identifier.\
+ * The at-sign is implied by the node type.
  *
  * Outside an inline tag, an at-sign may be immediately preceded by any
  * character besides a backslash (`\`) and left curly brace (`{`).

@@ -6,7 +6,6 @@
 import type {
   CharacterEscapeValue,
   Data,
-  EscapeMarker,
   Parent
 } from '@flex-development/docast'
 
@@ -22,6 +21,9 @@ interface CharacterEscapeData extends Data {}
 /**
  * A character escape sequence.
  *
+ * The leading backslash is implied by the node type.\
+ * The child represents the escaped character.
+ *
  * @see {@linkcode Parent}
  *
  * @extends {Parent}
@@ -31,11 +33,10 @@ interface CharacterEscape extends Parent {
    * The list of children.
    *
    * @see {@linkcode CharacterEscapeValue}
-   * @see {@linkcode EscapeMarker}
    *
    * @override
    */
-  children: [EscapeMarker, CharacterEscapeValue]
+  children: [CharacterEscapeValue]
 
   /**
    * Info from the ecosystem.

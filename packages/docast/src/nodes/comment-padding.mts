@@ -3,7 +3,7 @@
  * @module docast/nodes/CommentPadding
  */
 
-import type { Data, Node } from '@flex-development/docast'
+import type { Data, Literal } from '@flex-development/docast'
 
 /**
  * Info associated with comment padding.
@@ -17,11 +17,11 @@ interface CommentPaddingData extends Data {}
 /**
  * Padding within a comment line prefix.
  *
- * @see {@linkcode Node}
+ * @see {@linkcode Literal}
  *
- * @extends {Node}
+ * @extends {Literal}
  */
-interface CommentPadding extends Node {
+interface CommentPadding extends Literal {
   /**
    * Info from the ecosystem.
    *
@@ -37,6 +37,13 @@ interface CommentPadding extends Node {
    * @override
    */
   type: 'commentPadding'
+
+  /**
+   * The serialized padding string.
+   *
+   * @override
+   */
+  value: string
 }
 
 export type { CommentPaddingData, CommentPadding as default }

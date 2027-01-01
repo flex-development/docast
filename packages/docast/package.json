@@ -58,8 +58,10 @@
   "dependencies": {
     "@flex-development/docmark-util-types": "1.0.0-alpha.23",
     "@flex-development/unist-util-types": "1.6.1",
-    "@types/mdast": "4.0.4",
     "@types/unist": "3.0.3"
+  },
+  "devDependencies": {
+    "@types/mdast": "4.0.4"
   },
   "sideEffects": false
 }

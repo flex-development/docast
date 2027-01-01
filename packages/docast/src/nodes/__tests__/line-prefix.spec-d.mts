@@ -3,7 +3,7 @@
  * @module docast/nodes/tests/unit-d/LinePrefix
  */
 
-import type { Data, Node } from '@flex-development/docast'
+import type { Data, Literal } from '@flex-development/docast'
 import type { OptionalKeys, RequiredKeys } from '@flex-development/tutils'
 import { describe, expectTypeOf, it } from 'vitest'
 import type * as TestSubject from '../line-prefix.mts'
@@ -15,8 +15,8 @@ describe('unit-d:nodes/LinePrefix', () => {
   type Optional = OptionalKeys<Subject>
   type Required = RequiredKeys<Subject>
 
-  it('should extend Node', () => {
-    expectTypeOf<Subject>().toExtend<Node>()
+  it('should extend Literal', () => {
+    expectTypeOf<Subject>().toExtend<Literal>()
   })
 
   it('should match [data?: LinePrefixData | undefined]', () => {
@@ -31,6 +31,11 @@ describe('unit-d:nodes/LinePrefix', () => {
     expectTypeOf<Subject>()
       .toHaveProperty('type')
       .toEqualTypeOf<'linePrefix'>()
+  })
+
+  it('should match [value: string]', () => {
+    expectTypeOf<Required>().extract<'value'>().not.toBeNever()
+    expectTypeOf<Subject>().toHaveProperty('value').toEqualTypeOf<string>()
   })
 
   describe('LinePrefixData', () => {

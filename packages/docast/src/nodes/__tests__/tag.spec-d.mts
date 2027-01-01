@@ -9,7 +9,8 @@ import type {
   Parent,
   TagName,
   TypeMetadata,
-  UntypedTagContent
+  UntypedTagContent,
+  Whitespace
 } from '@flex-development/docast'
 import type { OptionalKeys, RequiredKeys } from '@flex-development/tutils'
 import { describe, expectTypeOf, it } from 'vitest'
@@ -26,12 +27,23 @@ describe('unit-d:nodes/Tag', () => {
     expectTypeOf<Subject>().toExtend<Parent>()
   })
 
-  it('should match [children: [TagName, ...UntypedTagContent[]] | [TagName, Namepath | TypeMetadata, ...UntypedTagContent[]] | [TagName, TypeMetadata, Namepath, ...UntypedTagContent[]]]', () => {
+  it('should match [children: [TagName, ...UntypedTagContent[]] | [TagName, Namepath | TypeMetadata, ...UntypedTagContent[]] | [TagName, TypeMetadata, Namepath, ...UntypedTagContent[]] | [TagName, Whitespace, Namepath | TypeMetadata, ...UntypedTagContent[]] | [TagName, Whitespace, TypeMetadata, Namepath, ...UntypedTagContent[]] | [TagName, TypeMetadata, Whitespace, Namepath, ...UntypedTagContent[]] | [name: TagName, Whitespace, type: TypeMetadata, Whitespace, Namepath, ...UntypedTagContent[]]]', () => {
     // Arrange
     type Expect =
       | [TagName, ...UntypedTagContent[]]
       | [TagName, Namepath | TypeMetadata, ...UntypedTagContent[]]
       | [TagName, TypeMetadata, Namepath, ...UntypedTagContent[]]
+      | [TagName, Whitespace, Namepath | TypeMetadata, ...UntypedTagContent[]]
+      | [TagName, Whitespace, TypeMetadata, Namepath, ...UntypedTagContent[]]
+      | [TagName, TypeMetadata, Whitespace, Namepath, ...UntypedTagContent[]]
+      | [
+        name: TagName,
+        Whitespace,
+        type: TypeMetadata,
+        Whitespace,
+        Namepath,
+        ...UntypedTagContent[]
+      ]
 
     // Expect
     expectTypeOf<Required>().extract<'children'>().not.toBeNever()

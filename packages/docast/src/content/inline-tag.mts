@@ -3,13 +3,18 @@
  * @module docast/content/inlineTag
  */
 
-import type { Identifier, PhrasingContentMap } from '@flex-development/docast'
+import type {
+  Identifier,
+  StringContentMap,
+  Text,
+  Whitespace
+} from '@flex-development/docast'
 
 /**
  * Union of registered docast nodes that can occur where inline tag content
  * is expected.
  *
- * To register custom docast nodes, augment {@linkcode InlineTagContentMap}.\
+ * To register custom nodes, augment {@linkcode InlineTagContentMap}.\
  * They will be added to this union automatically.
  */
 type InlineTagContent = InlineTagContentMap[keyof InlineTagContentMap]
@@ -17,6 +22,11 @@ type InlineTagContent = InlineTagContentMap[keyof InlineTagContentMap]
 /**
  * Registry of nodes that can occur where {@linkcode InlineTagContent}
  * is expected.
+ *
+ * Inline tag content represents the content following an inline tag name.\
+ * It consists of single-line string content and may include identifiers.
+ *
+ * The enclosing curly braces and tag name are not considered to be content.
  *
  * This interface can be augmented to register custom nodes.
  *
@@ -27,17 +37,14 @@ type InlineTagContent = InlineTagContentMap[keyof InlineTagContentMap]
  *    }
  *  }
  *
- * @extends {PhrasingContentMap}
+ * @see {@linkcode StringContentMap}
+ *
+ * @extends {StringContentMap}
  */
-interface InlineTagContentMap extends PhrasingContentMap {
-  characterEscape: never
-  commentLinePrefix: never
-  hexEscape: never
+interface InlineTagContentMap extends StringContentMap {
   identifier: Identifier
-  inlineTag: never
-  linePrefix: never
-  nulEscape: never
-  unicodeEscape: never
+  text: Text
+  whitespace: Whitespace
 }
 
 export type { InlineTagContent, InlineTagContentMap }

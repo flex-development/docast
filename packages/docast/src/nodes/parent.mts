@@ -3,10 +3,10 @@
  * @module docast/nodes/Parent
  */
 
-import type { Child, Node } from '@flex-development/docast'
+import type { Node } from '@flex-development/docast'
 
 /**
- * An abstract docast node containing other docast or mdast nodes.
+ * An abstract docast node containing other docast nodes.
  *
  * @see {@linkcode Node}
  *
@@ -16,9 +16,9 @@ interface Parent extends Node {
   /**
    * The list of children.
    *
-   * @see {@linkcode Child}
+   * @see {@linkcode Node}
    */
-  children: Child[]
+  children: Node[]
 }
 
 export type { Parent as default }

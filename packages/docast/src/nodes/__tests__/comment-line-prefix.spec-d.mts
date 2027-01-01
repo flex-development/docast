@@ -24,7 +24,7 @@ describe('unit-d:nodes/CommentLinePrefix', () => {
     expectTypeOf<Subject>().toExtend<Parent>()
   })
 
-  it('should match [children: CommentMarkers | [...CommentMarkers, CommentPadding] | [CommentPadding, ...CommentMarkers]| [CommentPadding, ...CommentMarkers, CommentPadding]]', () => {
+  it('should match [children: CommentMarkers | [...CommentMarkers, CommentPadding] | [CommentPadding, ...CommentMarkers] | [CommentPadding, ...CommentMarkers, CommentPadding]]', () => {
     // Arrange
     type Expect =
       | CommentMarkers

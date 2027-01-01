@@ -33,7 +33,7 @@ describe('unit-d:nodes/CodeSegment', () => {
       .toEqualTypeOf<SubjectData | undefined>()
   })
 
-  it('should match [name?: CodeSegmentName extends never ? string : CodeSegmentName | undefined]', () => {
+  it('should match [name?: (CodeSegmentName extends never ? string : CodeSegmentName) | undefined]', () => {
     expectTypeOf<Optional>().extract<'name'>().not.toBeNever()
     expectTypeOf<Subject>()
       .toHaveProperty('name')

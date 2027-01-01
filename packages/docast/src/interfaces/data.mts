@@ -14,8 +14,7 @@ import type unist from 'unist'
  * @example
  *  declare module '@flex-development/docast' {
  *    interface Data {
- *      // `node.data.id` is typed as `number | undefined`
- *      id?: number | undefined
+ *      id?: number | undefined // `node.data.id` typed as `number | undefined`
  *    }
  *  }
  *

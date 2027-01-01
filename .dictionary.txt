@@ -2,6 +2,7 @@ attw
 bstract
 cefc
 commitlintrc
+cript
 dedupe
 devlop
 fbca

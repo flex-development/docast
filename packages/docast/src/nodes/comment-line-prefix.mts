@@ -4,7 +4,6 @@
  */
 
 import type {
-  CommentMarker,
   CommentMarkers,
   CommentPadding,
   Data,
@@ -31,7 +30,7 @@ interface CommentLinePrefix extends Parent {
   /**
    * The list of children.
    *
-   * @see {@linkcode CommentMarker}
+   * @see {@linkcode CommentMarkers}
    * @see {@linkcode CommentPadding}
    *
    * @override

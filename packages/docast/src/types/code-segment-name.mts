@@ -6,7 +6,7 @@
 import type { CodeSegmentNameMap } from '@flex-development/docast'
 
 /**
- * Union of registered source language AST node types.
+ * Union of registered source language AST or CST node types.
  *
  * To register custom types, augment {@linkcode CodeSegmentNameMap}.\
  * They will be added to this union automatically.

@@ -3,7 +3,7 @@
  * @module docast/nodes/Whitespace
  */
 
-import type { Data, Node } from '@flex-development/docast'
+import type { Data, Literal } from '@flex-development/docast'
 
 /**
  * Info associated with whitespace.
@@ -17,11 +17,11 @@ interface WhitespaceData extends Data {}
 /**
  * Arbitrary whitespace.
  *
- * @see {@linkcode Node}
+ * @see {@linkcode Literal}
  *
- * @extends {Node}
+ * @extends {Literal}
  */
-interface Whitespace extends Node {
+interface Whitespace extends Literal {
   /**
    * Info from the ecosystem.
    *
@@ -37,6 +37,13 @@ interface Whitespace extends Node {
    * @override
    */
   type: 'whitespace'
+
+  /**
+   * The serialized whitespace.
+   *
+   * @override
+   */
+  value: string
 }
 
 export type { Whitespace as default, WhitespaceData }

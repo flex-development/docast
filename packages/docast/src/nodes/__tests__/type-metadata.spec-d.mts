@@ -3,7 +3,11 @@
  * @module docast/nodes/tests/unit-d/TypeMetadata
  */
 
-import type { Data, Parent, TypeExpression } from '@flex-development/docast'
+import type {
+  Data,
+  Parent,
+  TypeMetadataContent
+} from '@flex-development/docast'
 import type { OptionalKeys, RequiredKeys } from '@flex-development/tutils'
 import { describe, expectTypeOf, it } from 'vitest'
 import type * as TestSubject from '../type-metadata.mts'
@@ -19,11 +23,11 @@ describe('unit-d:nodes/TypeMetadata', () => {
     expectTypeOf<Subject>().toExtend<Parent>()
   })
 
-  it('should match [children: [TypeExpression]]', () => {
+  it('should match [children: [TypeMetadataContent, ...TypeMetadataContent[]]]', () => {
     expectTypeOf<Required>().extract<'children'>().not.toBeNever()
     expectTypeOf<Subject>()
       .toHaveProperty('children')
-      .toEqualTypeOf<[TypeExpression]>()
+      .toEqualTypeOf<[TypeMetadataContent, ...TypeMetadataContent[]]>()
   })
 
   it('should match [data?: TypeMetadataData | undefined]', () => {
@@ -31,11 +35,6 @@ describe('unit-d:nodes/TypeMetadata', () => {
     expectTypeOf<Subject>()
       .toHaveProperty('data')
       .toEqualTypeOf<SubjectData | undefined>()
-  })
-
-  it('should match [raw: string]', () => {
-    expectTypeOf<Required>().extract<'raw'>().not.toBeNever()
-    expectTypeOf<Subject>().toHaveProperty('raw').toEqualTypeOf<string>()
   })
 
   it('should match [type: "typeMetadata"]', () => {

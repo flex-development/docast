@@ -22,8 +22,8 @@ interface InlineTagData extends Data {}
 /**
  * Inline metadata.
  *
- * Inline tags are denoted by wrapping a tag name and any **tag content** in
- * curly braces (`{` and `}`).
+ * Inline tags are denoted by wrapping a tag name and any **tag content**
+ * in curly braces (`{` and `}`).
  *
  * @see {@linkcode Parent}
  *
@@ -48,11 +48,6 @@ interface InlineTag extends Parent {
    * @override
    */
   data?: InlineTagData | undefined
-
-  /**
-   * The tag name identifier.
-   */
-  name: string
 
   /**
    * The node type.

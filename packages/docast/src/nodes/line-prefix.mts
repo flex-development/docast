@@ -3,7 +3,7 @@
  * @module docast/nodes/LinePrefix
  */
 
-import type { Data, Node } from '@flex-development/docast'
+import type { Data, Literal } from '@flex-development/docast'
 
 /**
  * Info associated with line prefixes.
@@ -17,11 +17,11 @@ interface LinePrefixData extends Data {}
 /**
  * A line prefix.
  *
- * @see {@linkcode Node}
+ * @see {@linkcode Literal}
  *
- * @extends {Node}
+ * @extends {Literal}
  */
-interface LinePrefix extends Node {
+interface LinePrefix extends Literal {
   /**
    * Info from the ecosystem.
    *
@@ -37,6 +37,13 @@ interface LinePrefix extends Node {
    * @override
    */
   type: 'linePrefix'
+
+  /**
+   * The serialized prefix.
+   *
+   * @override
+   */
+  value: string
 }
 
 export type { LinePrefix as default, LinePrefixData }
