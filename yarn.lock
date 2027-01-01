@@ -1727,7 +1727,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@flex-development/docast-compiler-types@workspace:packages/docast-compiler-types"
   dependencies:
-    "@flex-development/docast": "workspace:1.0.0-beta.6"
+    "@flex-development/docast": "workspace:1.0.0-beta.7"
     "@flex-development/docmark-util-types": "npm:1.0.0-alpha.23"
     "@flex-development/mark": "npm:1.0.0-alpha.19"
     "@types/mdast": "npm:4.0.4"
@@ -1739,7 +1739,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@flex-development/docast-util-builder@workspace:packages/docast-util-builder"
   dependencies:
-    "@flex-development/docast": "workspace:1.0.0-beta.6"
+    "@flex-development/docast": "workspace:1.0.0-beta.7"
     "@flex-development/docmark-util-types": "npm:1.0.0-alpha.23"
     "@flex-development/unist-util-builder": "npm:2.0.0"
     "@flex-development/unist-util-types": "npm:1.6.1"
@@ -1751,9 +1751,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@flex-development/docast-util-from-comments@workspace:packages/docast-util-from-comments"
   dependencies:
-    "@flex-development/docast": "workspace:1.0.0-beta.6"
+    "@flex-development/docast": "workspace:1.0.0-beta.7"
     "@flex-development/docast-compiler-types": "workspace:0.0.0"
-    "@flex-development/docast-util-symbol": "workspace:0.0.0"
+    "@flex-development/docast-util-symbol": "workspace:1.0.0-alpha.1"
     "@flex-development/docmark": "npm:1.0.0-alpha.25"
     "@flex-development/docmark-util-symbol": "npm:1.0.0-alpha.14"
     "@flex-development/docmark-util-types": "npm:1.0.0-alpha.23"
@@ -1768,16 +1768,16 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@flex-development/docast-util-symbol@workspace:0.0.0, @flex-development/docast-util-symbol@workspace:packages/docast-util-symbol":
+"@flex-development/docast-util-symbol@workspace:1.0.0-alpha.1, @flex-development/docast-util-symbol@workspace:packages/docast-util-symbol":
   version: 0.0.0-use.local
   resolution: "@flex-development/docast-util-symbol@workspace:packages/docast-util-symbol"
   dependencies:
-    "@flex-development/docast": "workspace:1.0.0-beta.6"
+    "@flex-development/docast": "workspace:1.0.0-beta.7"
     "@flex-development/unist-util-types": "npm:1.6.1"
   languageName: unknown
   linkType: soft
 
-"@flex-development/docast@workspace:1.0.0-beta.6, @flex-development/docast@workspace:packages/docast":
+"@flex-development/docast@workspace:1.0.0-beta.7, @flex-development/docast@workspace:packages/docast":
   version: 0.0.0-use.local
   resolution: "@flex-development/docast@workspace:packages/docast"
   dependencies:
