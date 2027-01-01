@@ -89,7 +89,7 @@
     "@types/is-ci": "3.0.4",
     "@types/node-notifier": "8.0.5",
     "@types/toposort": "2.0.7",
-    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/eslint-plugin": "8.79.0",
     "@typescript-eslint/parser": "8.79.0",
     "@vates/toggle-scripts": "1.0.0",
     "@vitest/coverage-v8": "5.1.2",
@@ -128,7 +128,7 @@
   },
   "resolutions": {
     "@flex-development/mark": "1.0.0-alpha.19",
-    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/eslint-plugin": "8.79.0",
     "@typescript-eslint/parser": "8.79.0"
   },
   "packageManager": "yarn@4.19.0",
